@@ -9,18 +9,21 @@ import (
 const (
 	English       = "en"
 	TraditionalZH = "zh-TW"
+	SimplifiedZH  = "zh-CN"
 )
 
 type Language struct {
-	Code        string
-	EnglishName string
-	NativeName  string
-	IsDefault   bool
+	Code           string
+	EnglishName    string
+	NativeName     string
+	SimplifiedName string
+	IsDefault      bool
 }
 
 var languages = []Language{
-	{Code: English, EnglishName: "English", NativeName: "英文", IsDefault: true},
-	{Code: TraditionalZH, EnglishName: "Traditional Chinese", NativeName: "繁體中文"},
+	{Code: English, EnglishName: "English", NativeName: "英文", SimplifiedName: "英语", IsDefault: true},
+	{Code: TraditionalZH, EnglishName: "Traditional Chinese", NativeName: "繁體中文", SimplifiedName: "繁体中文"},
+	{Code: SimplifiedZH, EnglishName: "Simplified Chinese", NativeName: "簡體中文", SimplifiedName: "简体中文"},
 }
 
 // SupportedLanguages returns the locales for which this binary includes a catalog.
@@ -42,6 +45,9 @@ func Name(code, displayLanguage string) string {
 		if language.Code == code {
 			if displayLanguage == TraditionalZH {
 				return language.NativeName
+			}
+			if displayLanguage == SimplifiedZH {
+				return language.SimplifiedName
 			}
 			return language.EnglishName
 		}
@@ -219,6 +225,33 @@ var traditionalChinese = map[string]string{
 	"replace tasks file: %w":                                             "取代任務檔案失敗：%w",
 }
 
+var simplifiedChinese = simplifyCatalog(traditionalChinese)
+
+func simplifyCatalog(catalog map[string]string) map[string]string {
+	convert := strings.NewReplacer(
+		"不支援", "不支持", "專案", "项目", "檔案", "文件", "語系", "语言", "封存", "归档",
+		"已儲存", "已保存", "儲存", "保存",
+		"本機", "本地", "支援", "支持", "任務", "任务", "狀態", "状态", "進行中", "进行中",
+		"巢狀", "嵌套", "核取方塊", "复选框", "程式碼區塊", "代码块", "規格", "规格",
+		"內", "内", "於", "于", "沒", "没", "為", "为", "個", "个", "徑", "径", "級", "级",
+		"記", "记", "陣", "阵", "務", "务", "區", "区", "執", "执", "將", "将",
+		"專", "专", "敗", "败", "產", "产", "異", "异", "規", "规", "設", "设",
+		"連", "连", "閉", "闭", "備", "备", "復", "复", "無", "无", "結", "结",
+		"進", "进", "項", "项", "須", "须", "塊", "块", "準", "准", "號", "号",
+		"裝", "装", "該", "该", "預", "预", "態", "态", "構", "构", "稱", "称",
+		"語", "语", "寫", "写", "數", "数", "暫", "暂", "標", "标", "碼", "码",
+		"複", "复", "擇", "择", "機", "机", "輸", "输", "選", "选", "錄", "录",
+		"優", "优", "儲", "储", "檔", "档", "檢", "检", "舊", "旧", "鎖", "锁",
+		"題", "题", "證", "证", "釋", "释", "權", "权", "讀", "读", "變", "变",
+		"顯", "显", "驗", "验", "體", "体",
+	)
+	translated := make(map[string]string, len(catalog))
+	for key, value := range catalog {
+		translated[key] = convert.Replace(value)
+	}
+	return translated
+}
+
 type MessageError struct {
 	format string
 	args   []any
@@ -250,6 +283,10 @@ func Text(language, key string, args ...any) string {
 	template := key
 	if language == TraditionalZH {
 		if translated, ok := traditionalChinese[key]; ok {
+			template = translated
+		}
+	} else if language == SimplifiedZH {
+		if translated, ok := simplifiedChinese[key]; ok {
 			template = translated
 		}
 	}

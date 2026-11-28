@@ -187,6 +187,6 @@ speclet config language show
 speclet config language set zh-TW
 ```
 
-目前支援 `en`（English）和 `zh-TW`（繁體中文）。要切回英文時執行 `speclet config language set en`。未列出的語系代碼會被拒絕，不會改動既有設定。
+目前支援 `en`（English）、`zh-TW`（繁體中文）和 `zh-CN`（简体中文）。設定會保存在目前電腦的使用者設定目錄；要切換成簡體中文時執行 `speclet config language set zh-CN`，切回英文時執行 `speclet config language set en`。未列出的語系代碼會被拒絕，不會改動既有設定。
 
 Speclet 不會操作 Git commit、branch 或 push，也不會呼叫 AI 模型。AI coding agent 可透過這些檔案和命令參與工作流程。

@@ -1,0 +1,4 @@
+- [x] T001 為 `zh-CN` 新增語系中繼資料、簡體中文名稱與完整訊息翻譯目錄。
+- [x] T002 加入語系目錄完整度、語系名稱、設定保存與 CLI 翻譯測試。
+- [x] T003 更新 CLI 語系正式規格、README 說明與 CHANGELOG。
+- [x] T004 執行 Go 測試、語系切換驗收及 `git diff --check`，檢查並封存 Speclet change。

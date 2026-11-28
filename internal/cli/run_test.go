@@ -122,6 +122,42 @@ func TestRunVersionTextUsesTraditionalChinese(t *testing.T) {
 	}
 }
 
+func TestRunUsesSavedSimplifiedChinesePreference(t *testing.T) {
+	configDir := t.TempDir()
+	t.Setenv("HOME", configDir)
+	t.Setenv("APPDATA", configDir)
+	t.Setenv("XDG_CONFIG_HOME", configDir)
+	cwd := t.TempDir()
+	var stdout, stderr bytes.Buffer
+
+	if code := Run([]string{"config", "language", "set", "zh-CN"}, &stdout, &stderr, cwd); code != 0 {
+		t.Fatalf("set language = %d, stdout = %q, stderr = %q", code, stdout.String(), stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "已保存语言偏好：简体中文（zh-CN）") {
+		t.Fatalf("set language output = %q", stdout.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := Run([]string{"config", "language", "list"}, &stdout, &stderr, cwd); code != 0 {
+		t.Fatalf("list languages = %d, stderr = %q", code, stderr.String())
+	}
+	for _, expected := range []string{"zh-CN\t简体中文", "zh-TW\t繁体中文", "en\t英语"} {
+		if !strings.Contains(stdout.String(), expected) {
+			t.Errorf("language list %q missing %q", stdout.String(), expected)
+		}
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := Run([]string{"help"}, &stdout, &stderr, cwd); code != 0 {
+		t.Fatalf("help = %d, stderr = %q", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "本地优先的规格工作流程") {
+		t.Fatalf("help output = %q, want Simplified Chinese", stdout.String())
+	}
+}
+
 func TestRunChangeNewListAndShow(t *testing.T) {
 	cwd := t.TempDir()
 	var stdout, stderr bytes.Buffer
