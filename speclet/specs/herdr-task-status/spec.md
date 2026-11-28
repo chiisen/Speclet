@@ -41,6 +41,24 @@ CLI 必須提供 `speclet change list --json`，以穩定的機器可讀格式�
 - **WHEN** Herdr 切換目前專案
 - **THEN** 右側 pane 捨棄前一個專案的資料，並重新載入新專案的狀態
 
+## Requirement: 進行中變更以卡片顯示完成度
+
+存在進行中變更時，每個變更必須以卡片呈現名稱、已完成／總任務數及進度條。進度條顏色只依完成度變化：`done === 0` 使用 `muted`、`0 < done < total` 使用 `working`、`done === total` 使用 `done`。卡片與變更名稱維持一般表面和前景色，不隨完成度改色。`total === 0` 時不計算比例，顯示 `0/0` 並呈現空進度條。
+
+### Scenario: 顯示各變更任務完成度
+
+- **WHEN** 目前專案有進行中變更，且 Speclet CLI 回傳有效摘要
+- **THEN** 每個變更以卡片顯示名稱、`done/total` 及進度條，並依完成度使用指定的 Herdr 主題色
+
+### Scenario: 零任務變更
+
+- **WHEN** 進行中變更的 `total` 為 0
+- **THEN** 卡片顯示 `0/0`，不計算完成比例，進度條保持空白
+
+### Scenario: 其他狀態提示維持文字呈現
+
+- **WHEN** 專案未初始化、CLI 缺失或失敗、JSON 無效，或變更清單為空
+- **THEN** pane 維持目前對應的文字提示，不將這些狀態轉為進度卡片
 ## Requirement: 以固定寬度 layout 停靠任務狀態
 
 以 layout 停靠 Speclet 任務狀態時，狀態欄必須位於主要工作區右側。主要工作區與狀態欄使用 4:1 權重分配固定 sidebar 以外的可用寬度；狀態欄最小為 280px、最大為 640px。若來源 `main` layout 沒有且僅有一個 `work` 節點，安裝腳本必須停止且不寫入錯誤 layout。複製 `main`、在建立前備份既有自訂 layout、切換至 `speclet` 的保護行為維持不變。

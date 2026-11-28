@@ -2,6 +2,11 @@ export function projectKey(project) {
   return JSON.stringify([project?.on ?? null, project?.cwd ?? null]);
 }
 
+export function progressForChange({ done, total }) {
+  const color = done === 0 ? "muted" : done === total ? "done" : "working";
+  return { color, ratio: total === 0 ? null : done / total };
+}
+
 export function statusFromResult({ initialized, result, error }) {
   if (!initialized) return { kind: "uninitialized" };
   if (error) {

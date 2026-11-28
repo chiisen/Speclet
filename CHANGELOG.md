@@ -6,6 +6,7 @@
 
 ### 新增
 
+- Herdr 任務狀態以卡片和主題色進度條顯示各變更完成度。
 - CLI 新增唯讀命令 `speclet context` 與 `speclet context --json`，輸出現行規格、進行中變更和最近封存變更的索引。
 - CLI 新增简体中文（`zh-CN`）語系及訊息翻譯。
 - CLI 的 `--version` 與 help 顯示版本；開發建置標記短 SHA，正式建置使用 Git tag。

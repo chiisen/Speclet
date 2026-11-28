@@ -55,6 +55,13 @@ test("valid JSON preserves all change names and task counts", () => {
   });
 });
 
+test("change progress uses completion state and avoids dividing by zero", () => {
+  assert.deepEqual(model.progressForChange({ done: 0, total: 4 }), { color: "muted", ratio: 0 });
+  assert.deepEqual(model.progressForChange({ done: 2, total: 4 }), { color: "working", ratio: 0.5 });
+  assert.deepEqual(model.progressForChange({ done: 4, total: 4 }), { color: "done", ratio: 1 });
+  assert.deepEqual(model.progressForChange({ done: 0, total: 0 }), { color: "muted", ratio: null });
+});
+
 test("project key includes machine and working directory", () => {
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: null }), model.projectKey({ cwd: "/work/b", on: null }));
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: "remote" }), model.projectKey({ cwd: "/work/a", on: null }));

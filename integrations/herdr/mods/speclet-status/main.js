@@ -1,7 +1,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { checking, closeOverlay, exec, focused, panes, props, spaces, theme } from "herdr";
-import { projectKey, statusFromResult } from "./status.js";
+import { progressForChange, projectKey, statusFromResult } from "./status.js";
 import { closeLegacyOverlay } from "./overlay.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
@@ -85,6 +85,38 @@ export default class SpecletStatus extends View {
     this.followProject(cx);
     const t = theme();
     const state = this.state;
+    const changeCard = (change) => {
+      const progress = progressForChange(change);
+      return v_flex()
+        .id(`change-${change.name}`)
+        .gap(6)
+        .px(8)
+        .py(7)
+        .rounded(5)
+        .child(
+          h_flex()
+            .items_center()
+            .gap(8)
+            .child(div().flex_1().min_w_0().truncate().child(change.name))
+            .child(div().flex_none().text_color(t.muted).child(`${change.done}/${change.total}`)),
+        )
+        .child(
+          div()
+            .w_full()
+            .h(4)
+            .rounded_full()
+            .overflow_hidden()
+            .bg(t.border)
+            .when(progress.ratio !== null, (track) =>
+              track.child(
+                div()
+                  .h_full()
+                  .w(`${progress.ratio * 100}%`)
+                  .bg(t[progress.color]),
+              ),
+            ),
+        );
+    };
     const message = {
       loading: "讀取 Speclet 任務狀態…",
       "no-project": "目前沒有可讀取的 Herdr 專案。",
@@ -129,17 +161,7 @@ export default class SpecletStatus extends View {
           .overflow_y_scrollbar()
           .gap(4)
           .when(state.kind === "changes", (el) =>
-            el.children(state.changes.map((change) =>
-              h_flex()
-                .id(`change-${change.name}`)
-                .items_center()
-                .gap(8)
-                .px(8)
-                .py(7)
-                .rounded(5)
-                .child(div().flex_1().min_w_0().truncate().child(change.name))
-                .child(div().flex_none().text_color(t.muted).child(`${change.done}/${change.total}`)),
-            )),
+            el.children(state.changes.map(changeCard)),
           )
           .when(state.kind !== "changes", (el) =>
             el.child(div().text_color(state.kind === "cli-error" ? t.blocked : t.muted).child(message ?? "讀取失敗。")),
