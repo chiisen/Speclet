@@ -1,0 +1,7 @@
+- [x] T001 新增 Herdr layout 停靠腳本與 layout 結構測試，確保 main 原版不變。
+- [x] T002 更新 Herdr 安裝／開啟說明與繁體中文 CHANGELOG。
+- [x] T003 執行原有 Herdr Node 測試及差異檢查。
+- [x] T004 將 Herdr UI mod、layout 安裝器與同步驗證整理為單一 `speclet-status` 套件及單一入口；安裝器不得在 UI mod 載入時改寫使用者 layout。
+- [x] T005 實作冪等同步：更新目前電腦 Herdr `mods/speclet-status` 的受管理檔案、建立或更新右側 `speclet` layout，並保留 Herdr 自行產生的未受管理檔案與既有 layout 備份。
+- [x] T006 加入同步驗證與明確結果：比對來源／安裝檔雜湊、執行 `herdr-app check`、確認 layout 指向 `speclet-status`；Herdr 未執行或無法連線時，回報磁碟已同步但執行中的畫面尚未驗證，不可宣稱完全更新。
+- [x] T007 更新 Herdr README、CHANGELOG 及測試，記錄單一同步入口的使用方式、受管理檔案範圍、layout 備份與磁碟／載入／畫面驗證結果。

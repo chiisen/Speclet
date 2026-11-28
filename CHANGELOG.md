@@ -10,6 +10,7 @@
 
 ### 調整
 
+- Herdr 任務狀態 mod、4:1 右側 layout 與安裝驗證改由單一同步入口管理。
 - Herdr 任務狀態把 `cannot start speclet` 與 `os error 2` 顯示為找不到 CLI。
 - Herdr 任務狀態改為目前 tab 右側常駐 pane。
 - Herdr 常駐任務狀態欄改為依剩餘寬度比例調整，並限制在 280–640px。
