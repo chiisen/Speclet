@@ -136,6 +136,7 @@ speclet change show <name>
 speclet task done <change> <task-id>
 speclet task undone <change> <task-id>
 speclet archive <name>
+speclet context [--json]
 speclet help
 ```
 
@@ -146,6 +147,8 @@ JSON 每筆使用小駝峰欄位 `name`、`done` 和 `total`：
 ```json
 [{"name":"payment-checkout","done":2,"total":4}]
 ```
+
+`speclet context` 輸出目前專案的規格索引，給人閱讀。`speclet context --json` 輸出單一 JSON 物件，欄位是 `capabilities`、`changes` 和 `archive`。它只包含 capability、Requirement 名稱、進行中變更的任務進度與 delta 操作，以及最近 10 筆封存變更。提案正文、需求正文和情境正文都不在索引裡。這個命令只讀取資料，不建立或修改 Speclet 檔案。
 
 ### Herdr 選用整合
 

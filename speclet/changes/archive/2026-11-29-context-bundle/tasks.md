@@ -1,0 +1,4 @@
+- [x] T001 新增 context 命令的回歸測試，涵蓋 JSON 索引、空專案、無效 delta、未初始化與無效參數，並確認測試先失敗。
+- [x] T002 實作唯讀的 `speclet context` 與 `speclet context --json`，不寫入專案檔、不取得寫入鎖。
+- [x] T003 更新 help、三種語系目錄、README、CHANGELOG，以及 `AGENTS.md` 的上下文索引步驟。
+- [x] T004 執行 Go 測試與建置驗收，確認 `speclet change show context-bundle` 後封存。
