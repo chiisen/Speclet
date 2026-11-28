@@ -24,10 +24,10 @@
 
 ## 單一任務與 worktree 交付流程
 
-同一時間只處理一個任務時，使用目前 repo checkout，不另建 worktree。需要 PR 時可在同一 checkout 建立功能 branch；只有使用者明確要求 worktree，或必須平行處理互不相依的多個任務時才使用 worktree。
+worktree 的選擇依任務類型與驗收方式決定，不以「是否只有一個任務」作為唯一條件。單一任務預設使用目前 checkout；文件類或不需 Herdr 畫面驗收的工作，可在需要隔離時使用 worktree。修改 Herdr mod、layout 或同步行為時，預設留在 Herdr 已開啟的 checkout；只有使用者明確要求 worktree 時才例外使用。
 
 1. 在目前 checkout 以 Speclet CLI 建立 change、更新待辦並實作；任務狀態只透過 `speclet task done/undone` 修改。
-2. Herdr 狀態面板讀取 Herdr 目前開啟的專案路徑。執行中若 Herdr 指向 main checkout，worktree 內的 Speclet 狀態不會顯示在該面板；不得把 main 上的畫面當作 worktree 狀態驗收。優先留在目前 checkout，並用 `speclet change list --json` 確認 CLI 結果與 Herdr 畫面一致。
+2. Herdr 狀態面板讀取 Herdr 目前開啟的專案路徑。若使用者要求 Herdr 工作採用 worktree，必須讓 Herdr 開啟該 worktree，再以 `speclet change list --json` 和 Herdr 畫面驗收同一路徑；Herdr 指向 main 時，不得把 main 畫面當作 worktree 狀態驗收。未能切換 Herdr 路徑時，明確回報 UI 驗收受阻。
 3. 實作與檢查完成後，先完成所有 Speclet 待辦並封存 change，再檢查差異、提交及依使用者要求 push 或建立 PR。不要為了讓畫面顯示完成而手動改寫 `tasks.md`。
 4. PR 合併後更新本機 main，依「Git 更新後同步 Speclet 狀態」核對 active change 與 archive；確認面板狀態已反映更新。只清理已合併的分支。若此任務有使用 worktree，必須先確認 worktree 乾淨且 PR 已合併，再移除該 worktree，最後刪除本地及遠端已合併分支；不得移除其他任務的 worktree。
 
