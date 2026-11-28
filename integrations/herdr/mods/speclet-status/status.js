@@ -6,7 +6,7 @@ export function statusFromResult({ initialized, result, error }) {
   if (!initialized) return { kind: "uninitialized" };
   if (error) {
     const message = String(error?.message ?? error);
-    if (error?.code === "ENOENT" || /\bENOENT\b|command not found|executable not found|program not installed/i.test(message)) {
+    if (error?.code === "ENOENT" || /\bENOENT\b|os error 2|cannot start speclet|command not found|executable not found|program not installed/i.test(message)) {
       return { kind: "missing-cli" };
     }
     return { kind: "cli-error", message: message.split("\n")[0] || "無法啟動 Speclet CLI" };

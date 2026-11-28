@@ -10,5 +10,6 @@
 
 ### 調整
 
+- Herdr 任務狀態把 `cannot start speclet` 與 `os error 2` 顯示為找不到 CLI。
 - Herdr 任務狀態改為目前 tab 右側常駐 pane。
 - README 補充更新全域安裝版本的方式及暫存建置檔的差異。

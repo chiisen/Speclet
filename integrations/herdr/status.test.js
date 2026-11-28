@@ -17,6 +17,8 @@ test("uninitialized project is distinct from an empty change list", () => {
 test("missing Speclet executable gives an actionable state", () => {
   const error = Object.assign(new Error("spawn speclet ENOENT"), { code: "ENOENT" });
   assert.deepEqual(model.statusFromResult({ initialized: true, error }), { kind: "missing-cli" });
+  const herdr = new Error("herdr.exec: cannot start speclet: No such file or directory (os error 2)");
+  assert.deepEqual(model.statusFromResult({ initialized: true, error: herdr }), { kind: "missing-cli" });
 });
 
 test("CLI failure and invalid JSON are not treated as an empty list", () => {
