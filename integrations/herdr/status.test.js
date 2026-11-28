@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 
 const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
+const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
 const { dockLayout } = await import("./scripts/dock-panel.mjs");
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 
@@ -65,6 +66,17 @@ test("palette opens the status mod in a right split pane", () => {
   assert.equal(command.command, "pane.split");
   assert.deepEqual(command.args, { direction: "right", mod: "speclet-status" });
   assert.equal("overlay" in manifest, false);
+});
+
+test("updated status mod closes only its legacy popup overlay", () => {
+  assert.equal(typeof overlay.closeLegacyOverlay, "function");
+  const closed = [];
+
+  assert.equal(overlay.closeLegacyOverlay({ overlay: "speclet-status-popup" }, (id) => closed.push(id)), true);
+  assert.deepEqual(closed, ["speclet-status-popup"]);
+  assert.equal(overlay.closeLegacyOverlay({}, (id) => closed.push(id)), false);
+  assert.equal(overlay.closeLegacyOverlay({ overlay: "" }, (id) => closed.push(id)), false);
+  assert.deepEqual(closed, ["speclet-status-popup"]);
 });
 
 test("docked layout assigns 20 percent of remaining width to status without mutating main", () => {

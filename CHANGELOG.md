@@ -12,6 +12,7 @@
 
 ### 調整
 
+- Herdr 任務狀態 mod 更新時自動關閉仍開啟的舊版 popup 浮層。
 - Herdr 任務狀態 mod、4:1 右側 layout 與安裝驗證改由單一同步入口管理。
 - Herdr 任務狀態把 `cannot start speclet` 與 `os error 2` 顯示為找不到 CLI。
 - Herdr 任務狀態改為目前 tab 右側常駐 pane。

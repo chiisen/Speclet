@@ -1,7 +1,8 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, exec, focused, panes, spaces, theme } from "herdr";
+import { checking, closeOverlay, exec, focused, panes, props, spaces, theme } from "herdr";
 import { projectKey, statusFromResult } from "./status.js";
+import { closeLegacyOverlay } from "./overlay.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
 
@@ -23,6 +24,8 @@ function projectName(cwd) {
 
 export default class SpecletStatus extends View {
   init(_props, cx) {
+    this.legacyOverlay = closeLegacyOverlay(props(), closeOverlay);
+    if (this.legacyOverlay) return;
     this.project = currentProject();
     this.projectId = projectKey(this.project);
     this.requestId = 0;
@@ -78,6 +81,7 @@ export default class SpecletStatus extends View {
   }
 
   render(cx) {
+    if (this.legacyOverlay) return div();
     this.followProject(cx);
     const t = theme();
     const state = this.state;
