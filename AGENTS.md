@@ -22,6 +22,15 @@
 3. 若 `speclet archive <change>` 回報封存目標已存在，逐檔比對 active 副本與既有 archive。只有在內容相同，或差異已確認是過時且不含唯一資訊後，才移除重複的 active 副本；有未解差異時保留檔案並回報，不可覆寫或刪除。
 4. 再執行 `speclet change list --json` 確認 active 清單正確。Herdr pane 會依目前開啟的專案路徑讀取 CLI 結果；必要時等候自動刷新或使用 pane 的「重新整理」，並確認畫面顯示。
 
+## 單一任務與 worktree 交付流程
+
+同一時間只處理一個任務時，使用目前 repo checkout，不另建 worktree。需要 PR 時可在同一 checkout 建立功能 branch；只有使用者明確要求 worktree，或必須平行處理互不相依的多個任務時才使用 worktree。
+
+1. 在目前 checkout 以 Speclet CLI 建立 change、更新待辦並實作；任務狀態只透過 `speclet task done/undone` 修改。
+2. Herdr 狀態面板讀取 Herdr 目前開啟的專案路徑。執行中若 Herdr 指向 main checkout，worktree 內的 Speclet 狀態不會顯示在該面板；不得把 main 上的畫面當作 worktree 狀態驗收。優先留在目前 checkout，並用 `speclet change list --json` 確認 CLI 結果與 Herdr 畫面一致。
+3. 實作與檢查完成後，先完成所有 Speclet 待辦並封存 change，再檢查差異、提交及依使用者要求 push 或建立 PR。不要為了讓畫面顯示完成而手動改寫 `tasks.md`。
+4. PR 合併後更新本機 main，依「Git 更新後同步 Speclet 狀態」核對 active change 與 archive；確認面板狀態已反映更新。只清理已合併的分支。若此任務有使用 worktree，必須先確認 worktree 乾淨且 PR 已合併，再移除該 worktree，最後刪除本地及遠端已合併分支；不得移除其他任務的 worktree。
+
 ## Herdr mod 同步與驗證（獨立於 Speclet）
 
 此流程適用於 `integrations/herdr/` 下會改變 mod、layout 或同步工具行為的程式修改，不依賴是否建立或完成 Speclet change。單純編輯文件不必同步。
