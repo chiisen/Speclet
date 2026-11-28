@@ -24,19 +24,37 @@ New-Item -ItemType Directory -Force -Path $mods | Out-Null
 Copy-Item -Recurse (Join-Path $repo 'integrations\herdr\mods\speclet-status') $mods
 ~~~
 
-## 開啟右側面板
+## 建立比例式右側面板版面
+
+先安裝 Herdr mod，並確認 Node.js 與 Herdr 都可從目前終端機使用。從 repo 根目錄、在 Herdr 開啟時執行：
+
+~~~sh
+node integrations/herdr/scripts/dock-panel.mjs
+~~~
+
+腳本會複製 Herdr 內建的 `main` layout 為 `speclet`，將主要工作區與 Speclet 狀態欄設成 4:1 權重，讓狀態欄分配固定 sidebar 之後可用寬度的約 20%，然後切換到新 layout。狀態欄限制在 280–640px；觸及上下限時實際比例會偏離 20%。Herdr 的 `main` 和內建 mods 不會被修改。來源 layout 必須恰有一個 `work` 節點，否則腳本會停止且不寫入 layout。若 `speclet` layout 已存在，腳本會先切回 `main`，並將舊檔備份為 `layouts/speclet.json.old-<時間>` 再重建。Herdr 更新後可重跑腳本，從新版 `main` 重新產生。
+
+切回內建版面：
+
+~~~sh
+herdr-app do layout.switch '{"name":"main"}'
+~~~
+
+若 Herdr 沒有自動切換成功，可執行 `herdr-app do layout.switch '{"name":"speclet"}'`。
+
+## 單次開啟右側 pane
 
 - Windows／Linux：在 Herdr 按 Ctrl+Shift+P。
 - macOS：在 Herdr 按 Command+Shift+P。
 - 搜尋並選取「Speclet：任務狀態」。
 
-也可以從目前焦點 pane 右側開啟：
+也可以從目前焦點 pane 右側臨時開啟：
 
 ~~~sh
 herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 ~~~
 
-面板留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定，可拖曳分隔線縮窄；顯示任務狀態通常不需要一半寬度。它會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，也可以按「重新整理」。
+臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。固定 layout 和臨時 pane 都會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，也可以按「重新整理」。
 
 ## 限制
 

@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 
 const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
+const { dockLayout } = await import("./scripts/dock-panel.mjs");
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 
 test("status model is available", () => {
@@ -64,4 +65,42 @@ test("palette opens the status mod in a right split pane", () => {
   assert.equal(command.command, "pane.split");
   assert.deepEqual(command.args, { direction: "right", mod: "speclet-status" });
   assert.equal("overlay" in manifest, false);
+});
+
+test("docked layout assigns 20 percent of remaining width to status without mutating main", () => {
+  const main = {
+    type: "row",
+    children: [
+      { id: "sidebar", size: { px: 268 } },
+      { id: "work", type: "column", size: { px: 800 } },
+    ],
+    floating: [],
+  };
+  const docked = dockLayout(main);
+
+  assert.deepEqual(main.children.map(({ id }) => id), ["sidebar", "work"]);
+  assert.deepEqual(docked.children[0], main.children[0]);
+  assert.deepEqual(docked.children[1], { ...main.children[1], size: { weight: 4 } });
+  assert.deepEqual(docked.children[2], {
+    id: "speclet-status",
+    type: "block",
+    size: { weight: 1 },
+    min: 280,
+    max: 640,
+    window_drag: true,
+    content: { mod: "speclet-status" },
+  });
+});
+
+test("docked layout rejects unsupported or ambiguous source structures", () => {
+  assert.throws(() => dockLayout({ type: "column", children: [] }), /must be a row/);
+  assert.throws(() => dockLayout({ type: "row", children: [{ id: "sidebar" }] }), /exactly one work node/);
+  assert.throws(() => dockLayout({
+    type: "row",
+    children: [{ id: "work" }, { id: "work" }],
+  }), /exactly one work node/);
+  assert.throws(() => dockLayout({
+    type: "row",
+    children: [{ id: "speclet-status" }],
+  }), /already contains a block named speclet-status/);
 });
