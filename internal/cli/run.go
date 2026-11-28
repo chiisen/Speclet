@@ -26,6 +26,7 @@ Usage:
   speclet task done <change> <task-id>
   speclet task undone <change> <task-id>
   speclet archive <name>
+  speclet context [--json]
   speclet config language list
   speclet config language show
   speclet config language set <code>
@@ -33,6 +34,7 @@ Usage:
 
 Use --names-only to print one active change name per line without task counts.
 Use --json to print active change summaries as a JSON array.
+speclet context prints the specification index. Use --json to print one JSON object.
 Changes use Markdown proposal.md, tasks.md, and specs/<capability>/spec.md files.
 Archive requires every task to be complete and every delta to be valid.
 `
@@ -95,6 +97,8 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 		return runChange(args[1:], stdout, stderr, cwd, locale)
 	case "task":
 		return runTask(args[1:], stdout, stderr, cwd, locale)
+	case "context":
+		return runContext(args[1:], stdout, stderr, cwd, locale)
 	case "archive":
 		if len(args) != 2 {
 			return fail(stderr, locale, "usage: speclet archive <name>")

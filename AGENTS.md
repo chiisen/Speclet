@@ -6,10 +6,11 @@
 
 1. 閱讀 README 的安裝與 PATH 設定說明，並用 `command -v speclet` 確認 CLI 可用。
 2. 如果專案還沒有 `speclet/` 資料目錄，請在專案根目錄執行 `speclet init`。若初始化失敗或目錄結構無效，先停止並回報錯誤，不要覆寫現有資料。
-3. 使用 `speclet change new <name>` 建立變更。在 `proposal.md` 說明原因、於 `tasks.md` 列出可驗收的待辦，並在每個受影響功能的 `specs/<capability>/spec.md` 記錄規格差異。
-4. 實作時，用 `speclet task done` 或 `speclet task undone` 更新待辦狀態。若改變程式行為，請新增或更新測試，並執行相關檢查。
-5. 工作完成前，用 `speclet change show <name>` 和 `speclet change list` 檢查變更。所有待辦完成、規格差異也符合實際交付內容後，才執行 `speclet archive <name>`。
-6. 完成時回報 Speclet change 名稱、是否已封存，以及哪些檢查未能執行。Speclet 管理本機規格檔案；Git commit、branch 和 push 依使用者指示另行處理。
+3. 若專案已有有效的 `speclet/`，先執行 `speclet context --json`。這個輸出是現行 Requirement 名稱、進行中變更和最近封存變更的索引。依索引路徑開啟需要的規格或變更檔。索引沒有需求正文、提案正文或情境正文；修改某項需求前必須打開對應的 `spec.md`。此索引不證明程式行為符合規格。
+4. 使用 `speclet change new <name>` 建立變更。在 `proposal.md` 說明原因、於 `tasks.md` 列出可驗收的待辦，並在每個受影響功能的 `specs/<capability>/spec.md` 記錄規格差異。
+5. 實作時，用 `speclet task done` 或 `speclet task undone` 更新待辦狀態。若改變程式行為，請新增或更新測試，並執行相關檢查。
+6. 工作完成前，用 `speclet change show <name>` 和 `speclet change list` 檢查變更。所有待辦完成、規格差異也符合實際交付內容後，才執行 `speclet archive <name>`。
+7. 完成時回報 Speclet change 名稱、是否已封存，以及哪些檢查未能執行。Speclet 管理本機規格檔案；Git commit、branch 和 push 依使用者指示另行處理。
 
 文件修改或例行維護若不改變產品行為，就不必建立 Speclet change。
 
