@@ -13,6 +13,15 @@
 
 文件修改或例行維護若不改變產品行為，就不必建立 Speclet change。
 
+## Git 更新後同步 Speclet 狀態
+
+在此 repo 執行成功的 `git pull` 或 merge 後，檢查遠端帶入的 Speclet archive 是否已有本機同名 active change，避免 Herdr 面板繼續顯示舊進度：
+
+1. 執行 `speclet change list --json`，並檢查本機同名 change 與新帶入的 `speclet/changes/archive/` 內容。
+2. 若 PR 已合併且 archive 的 `tasks.md` 全部完成，而本機 active 副本仍有未完成項目，先確認它確實是同一個 change，再用 `speclet task done <change> <task-id>` 同步完成狀態；不得只因名稱相同就把不同工作標成完成。
+3. 若 `speclet archive <change>` 回報封存目標已存在，逐檔比對 active 副本與既有 archive。只有在內容相同，或差異已確認是過時且不含唯一資訊後，才移除重複的 active 副本；有未解差異時保留檔案並回報，不可覆寫或刪除。
+4. 再執行 `speclet change list --json` 確認 active 清單正確。Herdr pane 會依目前開啟的專案路徑讀取 CLI 結果；必要時等候自動刷新或使用 pane 的「重新整理」，並確認畫面顯示。
+
 ## Herdr mod 同步與驗證（獨立於 Speclet）
 
 此流程適用於 `integrations/herdr/` 下會改變 mod、layout 或同步工具行為的程式修改，不依賴是否建立或完成 Speclet change。單純編輯文件不必同步。
