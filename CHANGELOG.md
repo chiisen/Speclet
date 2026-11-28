@@ -8,6 +8,7 @@
 
 - CLI 新增简体中文（`zh-CN`）語系及訊息翻譯。
 - CLI 的 `--version` 與 help 顯示版本；開發建置標記短 SHA，正式建置使用 Git tag。
+- 新增 Herdr layout 腳本，將 Speclet 任務狀態固定停靠於右側。
 
 ### 調整
 
