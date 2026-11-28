@@ -13,6 +13,18 @@
 
 文件修改或例行維護若不改變產品行為，就不必建立 Speclet change。
 
+## Herdr mod 同步與驗證（獨立於 Speclet）
+
+此流程適用於 `integrations/herdr/` 下會改變 mod、layout 或同步工具行為的程式修改，不依賴是否建立或完成 Speclet change。單純編輯文件不必同步。
+
+1. Repo 內的 `integrations/herdr/` 是來源，不代表目前電腦的 Herdr 已更新。Herdr 設定目錄優先使用環境變數 `HERDR_APP_HOME`；未設定時使用 `$HOME/.config/herdr-app`。Windows 使用 PowerShell 時，預設為 `$HOME\.config\herdr-app`。
+2. Herdr 功能實作完成後、回報完成前，執行 `integrations/herdr/README.md` 定義的同步入口。只更新專案管理的 mod 檔案，保留其他檔案；覆寫既有自訂 layout 前先備份。不要把會改寫 layout 的安裝流程放進 mod 的 `main.js` 載入生命週期。
+3. 分開驗證四件事：受管理來源檔與安裝檔雜湊一致、`herdr-app check <安裝的 mod 目錄>` 通過、layout 指向預期 mod 且已切換、Herdr 實際畫面顯示新版。`herdr-app check` 不等於畫面驗收；Herdr 未執行或無法確認畫面時，明確回報畫面待驗證。
+4. 沙箱回報拒絕存取時，狀態是未知，不可推論為檔案不存在或未安裝。使用者已授權同步時，直接以核准的升權方式重試檢查／同步，不要要求使用者重複提醒；若升權遭拒或仍失敗，回報受阻且不可宣稱同步完成。
+5. Herdr mod 安裝在執行桌面 Herdr 的本機；若目前專案位於遠端 space，另確認遠端機器能執行 Speclet CLI。最終回報分別列出磁碟同步、CLI 載入檢查、layout 和畫面狀態，不可用其中一項代替其他項。
+6. Repo 根目錄的 `AGENTS.md` 是專案規則；`$HERDR_APP_HOME/AGENTS.md` 是 Herdr 產生的 app 使用指南，兩者用途不同，不要把專案規則寫進 app 產生檔。Herdr 文件會在 app 啟動時重寫其指南。
+7. 若 `AGENTS.md` 在工作途中更新，現有 agent 的上下文不一定同步更新。繼續 Herdr 工作或執行同步前，重新讀取最新的 repo `AGENTS.md`；若目前 harness 無法刷新指引，重新啟動 agent/session 後再繼續。
+
 ## 處理 Speclet 工作中發現的缺陷
 
 按照目前任務已確認的範圍與驗收條件處理：
