@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
 const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
+const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
 const { dockLayout } = await import("./scripts/dock-panel.mjs");
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 
@@ -62,6 +63,21 @@ test("change progress uses completion state and avoids dividing by zero", () => 
   assert.deepEqual(model.progressForChange({ done: 0, total: 0 }), { color: "muted", ratio: null });
 });
 
+test("task parser returns ids, completion state, and text", () => {
+  assert.deepEqual(tasks.parseTasks(`# Tasks\n\n- [x] T001 First task\n- [ ] T002 Second task\n`), [
+    { id: "T001", done: true, text: "First task" },
+    { id: "T002", done: false, text: "Second task" },
+  ]);
+});
+
+test("task parser treats an empty task file as an empty list", () => {
+  assert.deepEqual(tasks.parseTasks("# Tasks\n\n"), []);
+});
+
+test("task parser rejects malformed task checkbox lines", () => {
+  assert.throws(() => tasks.parseTasks("- [x] missing-id\n"), /格式錯誤/);
+});
+
 test("project key includes machine and working directory", () => {
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: null }), model.projectKey({ cwd: "/work/b", on: null }));
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: "remote" }), model.projectKey({ cwd: "/work/a", on: null }));
@@ -84,6 +100,27 @@ test("updated status mod closes only its legacy popup overlay", () => {
   assert.equal(overlay.closeLegacyOverlay({}, (id) => closed.push(id)), false);
   assert.equal(overlay.closeLegacyOverlay({ overlay: "" }, (id) => closed.push(id)), false);
   assert.deepEqual(closed, ["speclet-status-popup"]);
+});
+
+test("task details use a sized floating window so the task list can render", () => {
+  assert.equal(typeof overlay.taskDetailsOverlaySpec, "function");
+  assert.deepEqual(overlay.taskDetailsOverlaySpec({
+    cwd: "D:/Speclet",
+    on: null,
+    changeName: "herdr-task-details",
+  }), {
+    mod: "speclet-status",
+    kind: "window",
+    width: 520,
+    height: 600,
+    at: "pointer",
+    props: {
+      view: "tasks",
+      cwd: "D:/Speclet",
+      on: null,
+      changeName: "herdr-task-details",
+    },
+  });
 });
 
 test("docked layout assigns 20 percent of remaining width to status without mutating main", () => {

@@ -1,8 +1,9 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, closeOverlay, exec, focused, panes, props, spaces, theme } from "herdr";
+import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, spaces, theme } from "herdr";
 import { progressForChange, projectKey, statusFromResult } from "./status.js";
-import { closeLegacyOverlay } from "./overlay.js";
+import { closeLegacyOverlay, taskDetailsOverlaySpec } from "./overlay.js";
+import { parseTasks } from "./tasks.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
 
@@ -24,7 +25,14 @@ function projectName(cwd) {
 
 export default class SpecletStatus extends View {
   init(_props, cx) {
-    this.legacyOverlay = closeLegacyOverlay(props(), closeOverlay);
+    const properties = props();
+    if (properties?.view === "tasks") {
+      this.taskDetails = properties;
+      this.taskState = { kind: "loading" };
+      this.loadTasks(cx);
+      return;
+    }
+    this.legacyOverlay = closeLegacyOverlay(properties, closeOverlay);
     if (this.legacyOverlay) return;
     this.project = currentProject();
     this.projectId = projectKey(this.project);
@@ -47,6 +55,29 @@ export default class SpecletStatus extends View {
     this.state = next.cwd ? { kind: "loading" } : { kind: "no-project" };
     this.refresh(cx);
     return true;
+  }
+
+  loadTasks(cx) {
+    const { cwd, on, changeName } = this.taskDetails;
+    if (typeof cwd !== "string" || cwd.length === 0
+      || typeof changeName !== "string" || changeName.length === 0
+      || changeName === "." || changeName === ".." || /[\\/]/.test(changeName)) {
+      this.taskState = { kind: "error", message: "無法辨識這個變更的任務檔路徑。" };
+      return;
+    }
+    const root = cwd.replace(/[\\/]+$/, "");
+    const file = `${root}/speclet/changes/${changeName}/tasks.md`;
+    cx.spawn(async (cx) => {
+      try {
+        const taskMarkdown = await readTextFile(file, { on });
+        if (taskMarkdown === null) throw new Error("找不到這個變更的 tasks.md。");
+        const tasks = parseTasks(taskMarkdown);
+        this.taskState = { kind: "details", tasks };
+      } catch (error) {
+        this.taskState = { kind: "error", message: String(error?.message ?? error) };
+      }
+      cx.notify();
+    });
   }
 
   refresh(cx) {
@@ -82,6 +113,7 @@ export default class SpecletStatus extends View {
 
   render(cx) {
     if (this.legacyOverlay) return div();
+    if (this.taskDetails) return this.renderTaskDetails();
     this.followProject(cx);
     const t = theme();
     const state = this.state;
@@ -89,6 +121,12 @@ export default class SpecletStatus extends View {
       const progress = progressForChange(change);
       return v_flex()
         .id(`change-${change.name}`)
+        .cursor_pointer()
+        .on_click(() => openOverlay(taskDetailsOverlaySpec({
+          cwd: this.project.cwd,
+          on: this.project.on,
+          changeName: change.name,
+        })))
         .gap(6)
         .px(8)
         .py(7)
@@ -166,6 +204,68 @@ export default class SpecletStatus extends View {
           .when(state.kind !== "changes", (el) =>
             el.child(div().text_color(state.kind === "cli-error" ? t.blocked : t.muted).child(message ?? "讀取失敗。")),
           ),
+      );
+  }
+
+  renderTaskDetails() {
+    const t = theme();
+    const state = this.taskState;
+    const message = state.kind === "loading" ? "讀取任務內容…" : state.message;
+
+    return v_flex()
+      .size_full()
+      .bg(t.popover)
+      .text_color(t.foreground)
+      .text_size(13)
+      .p(12)
+      .gap(8)
+      .child(
+        h_flex()
+          .flex_none()
+          .items_center()
+          .gap(8)
+          .child(div().flex_1().min_w_0().truncate().font_semibold().child(this.taskDetails.changeName))
+          .child(
+            div()
+              .px(8)
+              .py(5)
+              .rounded(5)
+              .cursor_pointer()
+              .hover((style) => style.bg(t.hover))
+              .on_click(() => {
+                if (typeof this.taskDetails.overlay === "string") closeOverlay(this.taskDetails.overlay);
+              })
+              .child("關閉"),
+          ),
+      )
+      .when(state.kind === "details", (el) =>
+        el.child(
+          v_flex()
+            .id("speclet-task-details-list")
+            .flex_1()
+            .min_h(0)
+            .overflow_y_scrollbar()
+            .gap(4)
+            .child(div().font_semibold().child("任務"))
+            .when(state.tasks.length === 0, (list) =>
+              list.child(div().text_color(t.muted).child("目前沒有任務。")),
+            )
+            .children(state.tasks.map((task) =>
+              h_flex()
+                .id(`task-${task.id}`)
+                .items_start()
+                .gap(8)
+                .px(8)
+                .py(6)
+                .rounded(5)
+                .child(div().flex_none().text_color(task.done ? t.done : t.muted).child(task.done ? "☑" : "☐"))
+                .child(div().flex_none().text_color(t.muted).child(task.id))
+                .child(div().flex_1().min_w_0().child(task.text)),
+            ))
+        ),
+      )
+      .when(state.kind !== "details", (el) =>
+        el.child(div().text_color(state.kind === "error" ? t.blocked : t.muted).child(message ?? "讀取失敗。")),
       );
   }
 }
