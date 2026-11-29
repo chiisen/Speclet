@@ -1,11 +1,13 @@
+import { messageError } from "./i18n.js";
+
 const operationHeading = /^##\s+(ADDED|MODIFIED|REMOVED)\s*$/;
 const requirementHeading = /^#{2,3}\s+Requirement:\s*(.+?)\s*$/;
 const fenceStart = /^\s*(`{3,}|~{3,})/;
 
 export function parseRequirements(markdown, capability) {
-  if (typeof markdown !== "string") throw new Error("spec.md 內容不是文字");
+  if (typeof markdown !== "string") throw messageError("specContentInvalid");
   if (typeof capability !== "string" || capability.length === 0) {
-    throw new Error("無法辨認 spec.md 的 capability。");
+    throw messageError("invalidCapability");
   }
 
   const requirements = [];
@@ -44,7 +46,7 @@ export function parseRequirements(markdown, capability) {
 
     const requirementMatch = requirementHeading.exec(line);
     if (requirementMatch) {
-      if (!operation) throw new Error("無法辨認 Requirement 的變更類型。");
+      if (!operation) throw messageError("requirementTypeMissing");
       finishRequirement();
       current = {
         capability,
@@ -59,6 +61,6 @@ export function parseRequirements(markdown, capability) {
   }
   finishRequirement();
 
-  if (!sawOperation && markdown.trim()) throw new Error("無法辨認 spec.md 的變更類型。");
+  if (!sawOperation && markdown.trim()) throw messageError("invalidDeltaType");
   return requirements;
 }
