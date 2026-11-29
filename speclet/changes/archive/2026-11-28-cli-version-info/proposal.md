@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "CLI version information"
+  zh-TW: "CLI 版本資訊"
+---
 # Change: cli-version-info
 
 ## Why

@@ -6,6 +6,7 @@
 
 ### 新增
 
+- Speclet proposal 範本新增英文與繁體中文 `display_title` metadata。
 - Herdr Speclet 任務狀態 mod 支援英文與繁體中文切換，預設英文並保存使用者偏好。
 - Herdr 任務明細視窗列出變更規格差異中的 Requirement。
 - Herdr 任務狀態可點擊變更卡片查看唯讀任務內容。

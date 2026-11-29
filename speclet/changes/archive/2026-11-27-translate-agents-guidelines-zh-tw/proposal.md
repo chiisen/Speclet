@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Translate agent guidelines into Traditional Chinese"
+  zh-TW: "Agent 指南繁體中文化"
+---
 # 將 Agent 指南改成繁體中文
 
 ## 原因

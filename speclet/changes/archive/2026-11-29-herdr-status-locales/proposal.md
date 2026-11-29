@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Task status language switch"
+  zh-TW: "任務狀態語系切換"
+---
 # Change: herdr-status-locales
 
 ## Why

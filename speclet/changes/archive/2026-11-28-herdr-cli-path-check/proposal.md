@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Herdr CLI PATH validation"
+  zh-TW: "Herdr CLI PATH 驗證"
+---
 # Change: herdr-cli-path-check
 
 ## Why

@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Herdr task progress cards"
+  zh-TW: "Herdr 任務進度卡片"
+---
 # Change: herdr-status-cards
 
 ## Why

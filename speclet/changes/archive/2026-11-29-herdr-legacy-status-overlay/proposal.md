@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Close legacy Herdr status overlay"
+  zh-TW: "關閉舊版 Herdr 狀態浮層"
+---
 # Change: herdr-legacy-status-overlay
 
 ## Why

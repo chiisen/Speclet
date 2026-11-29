@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Remove refresh button from the status pane"
+  zh-TW: "移除任務狀態重新整理按鈕"
+---
 # Change: herdr-status-no-refresh-button
 
 ## Why

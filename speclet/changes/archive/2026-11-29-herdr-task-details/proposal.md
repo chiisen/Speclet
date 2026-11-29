@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Read-only task details"
+  zh-TW: "唯讀任務明細"
+---
 # Change: herdr-task-details
 
 ## Why

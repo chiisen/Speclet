@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "CLI language preferences"
+  zh-TW: "CLI 語系設定"
+---
 # 設定 CLI 顯示語系
 
 ## 原因

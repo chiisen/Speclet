@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Herdr task status panel"
+  zh-TW: "Herdr 任務狀態面板"
+---
 # 變更：herdr-task-status
 
 ## 原因

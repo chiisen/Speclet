@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Remove automatic Herdr status layout"
+  zh-TW: "移除 Herdr 自動固定狀態面板"
+---
 # Change: 移除 Herdr 自動固定狀態 pane
 
 ## 原因

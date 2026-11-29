@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Simplified Chinese CLI locale"
+  zh-TW: "CLI 簡體中文語系"
+---
 # Change: cli-simplified-chinese
 
 ## Why

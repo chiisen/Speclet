@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Dock Herdr task status in the right pane"
+  zh-TW: "Herdr 任務狀態右側面板"
+---
 # Change: herdr-task-status-right-pane
 
 ## Why

@@ -58,7 +58,13 @@ func Create(root, name string) error {
 	if err := os.Mkdir(filepath.Join(tempDir, "specs"), 0o755); err != nil {
 		return i18n.Errorf("create change specs: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(tempDir, "proposal.md"), []byte("# Change: "+name+"\n\n## Why\n\n## What Changes\n"), 0o644); err != nil {
+	proposal := "---\n" +
+		"display_title:\n" +
+		"  en: \"\"\n" +
+		"  zh-TW: \"\"\n" +
+		"---\n\n" +
+		"# Change: " + name + "\n\n## Why\n\n## What Changes\n"
+	if err := os.WriteFile(filepath.Join(tempDir, "proposal.md"), []byte(proposal), 0o644); err != nil {
 		return i18n.Errorf("create proposal.md: %w", err)
 	}
 	if err := os.WriteFile(filepath.Join(tempDir, "tasks.md"), nil, 0o644); err != nil {

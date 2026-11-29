@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Task status guide"
+  zh-TW: "任務狀態簡易教學"
+---
 # 新增任務狀態簡易教學
 
 ## 原因

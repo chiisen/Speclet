@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Herdr status mod synchronization"
+  zh-TW: "Herdr 狀態 mod 同步"
+---
 # Change: herdr-docked-status
 
 ## Why

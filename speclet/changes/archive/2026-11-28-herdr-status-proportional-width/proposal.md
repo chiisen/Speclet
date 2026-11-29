@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Proportional Herdr status pane width"
+  zh-TW: "Herdr 任務狀態欄比例寬度"
+---
 # Herdr 任務狀態欄比例寬度
 
 ## 動機

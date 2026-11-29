@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "List changes by name"
+  zh-TW: "變更清單僅顯示名稱"
+---
 # 變更：列表只顯示名稱
 
 ## 為什麼要改

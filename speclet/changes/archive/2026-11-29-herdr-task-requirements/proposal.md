@@ -1,3 +1,8 @@
+---
+display_title:
+  en: "Show requirements in task details"
+  zh-TW: "任務明細顯示需求"
+---
 # Change: herdr-task-requirements
 
 ## Why
