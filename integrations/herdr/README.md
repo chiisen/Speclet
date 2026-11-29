@@ -10,17 +10,9 @@
 node integrations/herdr/scripts/sync-herdr.mjs
 ~~~
 
-入口會更新 `mods/speclet-status` 內 repo 管理的檔案，不會刪除 Herdr 或使用者放入的其他檔案；然後建立／更新 `speclet` layout，讓 `work` 與狀態欄維持 4:1 權重。狀態欄限制在 280–640px；觸及上下限時實際比例會偏離 20%。若 `speclet` layout 已存在，入口先要求 Herdr 切回 `main`，再將舊檔備份為 `layouts/speclet.json.old-<時間>` 後重建；Herdr 的 `main` 和內建 mods 不會被修改。來源 layout 必須恰有一個 `work` 節點，否則不會寫入新 layout。
+入口只更新 `mods/speclet-status` 內 repo 管理的檔案，保留 Herdr 或使用者放入的其他檔案；不建立、不修改或切換 layout。同步後需在 Herdr 使用「Speclet：任務狀態」命令，於目前 tab 手動開啟右側 pane。
 
-同步報告分開列出受管理檔案、雜湊、`herdr-app check`、目前終端機的 `speclet change list --json`、layout 檔案及作用中 layout。`ready` 代表這些檢查通過；它不代表畫面已載入或完成視覺驗收。若 Herdr 未執行或 CLI 無法連線，報告會標示未知／未完成並以非零狀態結束。入口可安全重跑。
-
-切回內建版面：
-
-~~~sh
-herdr-app do layout.switch '{"name":"main"}'
-~~~
-
-如果自動切換未完成，可執行 `herdr-app do layout.switch '{"name":"speclet"}'`，再用 `herdr-app status` 確認。`dock-panel.mjs` 是同步入口使用的 layout 實作模組，不作為獨立安裝指令執行。
+同步報告分開列出受管理檔案、雜湊、`herdr-app check`、目前終端機的 `speclet change list --json` 及作用中 layout（僅供參考）。`ready` 代表 mod 檔案、載入檢查和 CLI 檢查通過；不代表畫面已載入或完成視覺驗收。若 Herdr 未執行或 CLI 無法連線，報告會標示未知／未完成並以非零狀態結束。入口可安全重跑且不會改寫 layout。
 
 ## 單次開啟右側 pane
 
@@ -34,7 +26,7 @@ herdr-app do layout.switch '{"name":"main"}'
 herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 ~~~
 
-臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。固定 layout 和臨時 pane 都會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，也可以按「重新整理」。
+臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。pane 會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，也可以按「重新整理」。
 
 ## 限制
 

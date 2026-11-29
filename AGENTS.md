@@ -37,11 +37,11 @@ worktree 的選擇依任務類型與驗收方式決定，不以「是否只有�
 此流程適用於 `integrations/herdr/` 下會改變 mod、layout 或同步工具行為的程式修改，不依賴是否建立或完成 Speclet change。單純編輯文件不必同步。
 
 1. Repo 內的 `integrations/herdr/` 是來源，不代表目前電腦的 Herdr 已更新。Herdr 設定目錄優先使用環境變數 `HERDR_APP_HOME`；未設定時使用 `$HOME/.config/herdr-app`。Windows 使用 PowerShell 時，預設為 `$HOME\.config\herdr-app`。
-2. Herdr 功能實作完成後、回報完成前，執行 `integrations/herdr/README.md` 定義的同步入口。只更新專案管理的 mod 檔案，保留其他檔案；覆寫既有自訂 layout 前先備份。不要把會改寫 layout 的安裝流程放進 mod 的 `main.js` 載入生命週期。
-3. 分開驗證五件事：受管理來源檔與安裝檔雜湊一致、`herdr-app check <安裝的 mod 目錄>` 通過、Herdr 桌面程序的 PATH 能執行 `speclet`、layout 指向預期 mod 且已切換、Herdr 實際畫面顯示新版。`herdr-app check` 不等於畫面驗收，也不等於 CLI 找得到；Herdr 未執行或無法確認畫面時，明確回報畫面待驗證。
+2. Herdr 功能實作完成後、回報完成前，執行 `integrations/herdr/README.md` 定義的同步入口。只更新專案管理的 mod 檔案並保留其他檔案；同步入口不得建立、改寫或切換使用者 layout。Speclet 狀態 pane 由使用者透過命令面板或 `herdr-app do pane.split` 手動開啟，不要在 mod 載入生命週期改寫 layout。
+3. 分開驗證受管理來源檔與安裝檔雜湊一致、`herdr-app check <安裝的 mod 目錄>` 通過、Herdr 桌面程序的 PATH 能執行 `speclet`、手動開啟 pane 的命令可用，以及 Herdr 實際畫面顯示新版。layout 由使用者管理，不要求同步入口建立或切換 layout。`herdr-app check` 不等於畫面驗收，也不等於 CLI 找得到；Herdr 未執行或無法確認畫面時，明確回報畫面待驗證。
 4. CLI 檢查不得只用目前互動 shell 的 `command -v`。macOS 以 `/etc/paths` 與 `/etc/paths.d` 組成 PATH 後執行 `env -i HOME="$HOME" PATH="$gui_path" speclet change list --json`。找不到執行檔，或 pane 出現 `cannot start speclet`、`No such file or directory`、`os error 2` 時，直接依 README 安裝 CLI，並把執行檔放到該 PATH 上（macOS 可連結到 `/opt/homebrew/bin/speclet`），再用同一 PATH 重跑。不要先詢問要不要安裝。這項結果與其他驗證分開回報。
 5. 沙箱回報拒絕存取時，狀態是未知，不可推論為檔案不存在或未安裝。使用者已授權同步時，直接以核准的升權方式重試檢查／同步，不要要求使用者重複提醒；若升權遭拒或仍失敗，回報受阻且不可宣稱同步完成。
-6. Herdr mod 安裝在執行桌面 Herdr 的本機；若目前專案位於遠端 space，另確認遠端機器能執行 Speclet CLI。最終回報分別列出磁碟同步、CLI 載入檢查、Herdr PATH 上的 CLI、layout 和畫面狀態，不可用其中一項代替其他項。
+6. Herdr mod 安裝在執行桌面 Herdr 的本機；若目前專案位於遠端 space，另確認遠端機器能執行 Speclet CLI。最終回報分別列出磁碟同步、CLI 載入檢查、Herdr PATH 上的 CLI、手動 pane 命令和畫面狀態，不可用其中一項代替其他項。
 7. Repo 根目錄的 `AGENTS.md` 是專案規則；`$HERDR_APP_HOME/AGENTS.md` 是 Herdr 產生的 app 使用指南，兩者用途不同，不要把專案規則寫進 app 產生檔。Herdr 文件會在 app 啟動時重寫其指南。
 8. 若 `AGENTS.md` 在工作途中更新，現有 agent 的上下文不一定同步更新。繼續 Herdr 工作或執行同步前，重新讀取最新的 repo `AGENTS.md`；若目前 harness 無法刷新指引，重新啟動 agent/session 後再繼續。
 

@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
 const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
 const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
-const { dockLayout } = await import("./scripts/dock-panel.mjs");
+const requirements = await import("./mods/speclet-status/requirements.js").catch(() => ({}));
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 
 test("status model is available", () => {
@@ -78,6 +78,29 @@ test("task parser rejects malformed task checkbox lines", () => {
   assert.throws(() => tasks.parseTasks("- [x] missing-id\n"), /格式錯誤/);
 });
 
+test("requirement parser preserves delta type, capability, title, and scenarios", () => {
+  assert.deepEqual(requirements.parseRequirements(
+    "## ADDED\n\n### Requirement: Read-only details\n\nText.\n\n#### Scenario: Shows tasks\n\n- **WHEN** clicked\n- **THEN** content appears\n",
+    "herdr-task-status",
+  ), [{
+    capability: "herdr-task-status",
+    operation: "ADDED",
+    title: "Read-only details",
+    body: "Text.\n\n#### Scenario: Shows tasks\n\n- **WHEN** clicked\n- **THEN** content appears",
+  }]);
+});
+
+test("requirement parser ignores heading-like text inside code fences", () => {
+  assert.deepEqual(requirements.parseRequirements(
+    "## ADDED\n\n### Requirement: Visible\nBody.\n\n```md\n### Requirement: Example\n```\n",
+    "herdr-task-status",
+  ).map(({ title }) => title), ["Visible"]);
+});
+
+test("requirement parser rejects unrecognized delta formats", () => {
+  assert.throws(() => requirements.parseRequirements("### Requirement: Missing type\nBody\n", "cap"), /變更類型/);
+});
+
 test("project key includes machine and working directory", () => {
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: null }), model.projectKey({ cwd: "/work/b", on: null }));
   assert.notEqual(model.projectKey({ cwd: "/work/a", on: "remote" }), model.projectKey({ cwd: "/work/a", on: null }));
@@ -121,42 +144,4 @@ test("task details use a sized floating window so the task list can render", () 
       changeName: "herdr-task-details",
     },
   });
-});
-
-test("docked layout assigns 20 percent of remaining width to status without mutating main", () => {
-  const main = {
-    type: "row",
-    children: [
-      { id: "sidebar", size: { px: 268 } },
-      { id: "work", type: "column", size: { px: 800 } },
-    ],
-    floating: [],
-  };
-  const docked = dockLayout(main);
-
-  assert.deepEqual(main.children.map(({ id }) => id), ["sidebar", "work"]);
-  assert.deepEqual(docked.children[0], main.children[0]);
-  assert.deepEqual(docked.children[1], { ...main.children[1], size: { weight: 4 } });
-  assert.deepEqual(docked.children[2], {
-    id: "speclet-status",
-    type: "block",
-    size: { weight: 1 },
-    min: 280,
-    max: 640,
-    window_drag: true,
-    content: { mod: "speclet-status" },
-  });
-});
-
-test("docked layout rejects unsupported or ambiguous source structures", () => {
-  assert.throws(() => dockLayout({ type: "column", children: [] }), /must be a row/);
-  assert.throws(() => dockLayout({ type: "row", children: [{ id: "sidebar" }] }), /exactly one work node/);
-  assert.throws(() => dockLayout({
-    type: "row",
-    children: [{ id: "work" }, { id: "work" }],
-  }), /exactly one work node/);
-  assert.throws(() => dockLayout({
-    type: "row",
-    children: [{ id: "speclet-status" }],
-  }), /already contains a block named speclet-status/);
 });

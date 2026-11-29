@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { installDockedLayout } from "./dock-panel.mjs";
 
 export function syncManagedFiles(sourceDir, destinationDir) {
   const files = [];
@@ -97,45 +96,17 @@ function parseActiveLayout(output) {
   }
 }
 
-function verifyLayout(layoutFile) {
-  if (!existsSync(layoutFile)) return { status: "missing" };
-  let layout;
-  try {
-    layout = JSON.parse(readFileSync(layoutFile, "utf8"));
-  } catch (error) {
-    return { status: "invalid", message: error.message };
-  }
-  const status = layout.children?.find((child) => child.id === "speclet-status");
-  const work = layout.children?.find((child) => child.id === "work");
-  if (!status || status.content?.mod !== "speclet-status" || status.size?.weight !== 1 || work?.size?.weight !== 4) {
-    return { status: "invalid", message: "speclet layout does not contain the expected 4:1 speclet-status pane" };
-  }
-  return { status: "verified", file: layoutFile };
-}
-
 export function synchronizeHerdr({
   sourceModDir = path.resolve("integrations", "herdr", "mods", "speclet-status"),
   home = process.env.HERDR_APP_HOME || path.join(homedir(), ".config", "herdr-app"),
   runHerdr: runHerdrCommand = runHerdr,
   checkSpecletCli: checkCli = checkSpecletCli,
-  installLayout = (targetHome) => installDockedLayout(targetHome, (command, args) => {
-    const result = runHerdrCommand("do", [command, JSON.stringify(args)]);
-    if (result.code !== 0) throw new Error(result.stderr || `herdr-app do ${command} failed`);
-    return result;
-  }),
 } = {}) {
   const installedModDir = path.join(home, "mods", "speclet-status");
   const copied = syncManagedFiles(sourceModDir, installedModDir);
   const hashes = verifyManagedFiles(sourceModDir, installedModDir);
   const cli = checkCli();
   const modCheckResult = runHerdrCommand("check", [installedModDir]);
-  let layoutResult;
-  try {
-    layoutResult = installLayout(home);
-  } catch (error) {
-    layoutResult = { layoutFile: path.join(home, "layouts", "speclet.json"), error: error.message };
-  }
-  const layout = verifyLayout(layoutResult?.layoutFile || path.join(home, "layouts", "speclet.json"));
   const statusResult = runHerdrCommand("status");
   const activeName = statusResult.code === 0 ? parseActiveLayout(statusResult.stdout) : null;
   const activeLayout = activeName === "speclet"
@@ -148,17 +119,15 @@ export function synchronizeHerdr({
     : { status: "failed", message: modCheckResult.stderr };
   const herdrCli = cli;
   const screen = { status: "pending", message: "Capture and inspect the Herdr window to confirm the rendered pane." };
-  const ready = hashes.matches && modCheck.status === "passed" && layout.status === "verified"
-    && activeLayout.status === "speclet" && herdrCli.status === "available";
+  const ready = hashes.matches && modCheck.status === "passed" && herdrCli.status === "available";
 
   return {
     modFiles: { status: "synced", files: copied.files, directory: installedModDir },
     hashes: { status: hashes.matches ? "passed" : "failed", ...hashes },
     modCheck,
     herdrCli,
-    layout: layoutResult?.error ? { ...layout, message: layoutResult.error } : layout,
+    layout: { status: "not-managed" },
     activeLayout,
-    backup: layoutResult?.backupFile ? { status: "created", file: layoutResult.backupFile } : { status: "not-needed" },
     screen,
     overall: ready ? "ready" : "incomplete",
   };
