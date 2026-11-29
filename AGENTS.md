@@ -16,6 +16,8 @@
 
 目前的 agent 若尚未安裝 Speclet skill，先讀 `skills/speclet/SKILL.md`。向使用者說明將安裝的內容，經使用者審核同意後，再依目前的 agent 環境自行安裝。未取得同意前不要寫入。安裝位置與方式由 agent 判斷。
 
+使用者可見的功能仍用 Speclet change，並放在功能分支與 PR。只修改 agent 指引、且該指引不依賴尚未合併的程式時，直接在 `main` 上修改；這包括 `AGENTS.md`、`skills/speclet/` 和 `docs/github-issues.md`。不要為了這類修改建立 Speclet change 或功能分支。指引若描述的命令或檔案還不在 `main`，就和那個功能留在同一分支，避免 `main` 上的 agent 照做不存在的步驟。使用者要求提交時，這類指引直接 commit 並 push 到 `main`。
+
 ## Git 更新後同步 Speclet 狀態
 
 在此 repo 執行成功的 `git pull` 或 merge 後，檢查遠端帶入的 Speclet archive 是否已有本機同名 active change，避免 Herdr 面板繼續顯示舊進度：
