@@ -7,6 +7,7 @@ const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}
 const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
 const requirements = await import("./mods/speclet-status/requirements.js").catch(() => ({}));
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
+const mainSource = await readFile(new URL("./mods/speclet-status/main.js", import.meta.url), "utf8");
 
 test("status model is available", () => {
   assert.equal(typeof model.statusFromResult, "function");
@@ -112,6 +113,11 @@ test("palette opens the status mod in a right split pane", () => {
   assert.equal(command.command, "pane.split");
   assert.deepEqual(command.args, { direction: "right", mod: "speclet-status" });
   assert.equal("overlay" in manifest, false);
+});
+
+test("status pane updates automatically without a manual refresh control", () => {
+  assert.match(mainSource, /cx\.timer\.every\(10000,/);
+  assert.doesNotMatch(mainSource, /重新整理/);
 });
 
 test("updated status mod closes only its legacy popup overlay", () => {

@@ -26,7 +26,7 @@ node integrations/herdr/scripts/sync-herdr.mjs
 herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 ~~~
 
-臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。pane 會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，也可以按「重新整理」。
+臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。pane 會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，不提供手動重新整理按鈕。
 
 ## 限制
 
