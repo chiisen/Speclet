@@ -14,6 +14,8 @@
 
 文件修改或例行維護若不改變產品行為，就不必建立 Speclet change。
 
+目前的 agent 若尚未安裝 Speclet skill，先讀 `skills/speclet/SKILL.md`。向使用者說明將安裝的內容，經使用者審核同意後，再依目前的 agent 環境自行安裝。未取得同意前不要寫入。安裝位置與方式由 agent 判斷。
+
 ## Git 更新後同步 Speclet 狀態
 
 在此 repo 執行成功的 `git pull` 或 merge 後，檢查遠端帶入的 Speclet archive 是否已有本機同名 active change，避免 Herdr 面板繼續顯示舊進度：
