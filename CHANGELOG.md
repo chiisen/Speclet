@@ -15,6 +15,7 @@
 
 ### 調整
 
+- 新增多 Issue Loop Engineering SOP，明確規範 PR 建立後續行、AI 合併授權與交付狀態。
 - Herdr 任務狀態 mod 更新時自動關閉仍開啟的舊版 popup 浮層。
 - Herdr 任務狀態 mod 與安裝驗證改由單一同步入口管理；layout 不由同步入口管理。
 - Herdr 任務狀態把 `cannot start speclet` 與 `os error 2` 顯示為找不到 CLI。

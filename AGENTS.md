@@ -36,6 +36,17 @@ worktree 的選擇依任務類型與驗收方式決定，不以「是否只有�
 3. 實作與檢查完成後，先完成所有 Speclet 待辦並封存 change，再檢查差異、提交及依使用者要求 push 或建立 PR。不要為了讓畫面顯示完成而手動改寫 `tasks.md`。
 4. PR 合併後更新本機 main，依「Git 更新後同步 Speclet 狀態」核對 active change 與 archive；確認面板狀態已反映更新。只清理已合併的分支。若此任務有使用 worktree，必須先確認 worktree 乾淨且 PR 已合併，再移除該 worktree，最後刪除本地及遠端已合併分支；不得移除其他任務的 worktree。
 
+## 多 Issue 批次執行（Loop Engineering）
+
+使用者要求執行多個 issue，或說「把 issue 的任務全部執行完畢」時，先讀取 [`docs/agent-workflows/loop-engineering-issue-batch-sop.md`](docs/agent-workflows/loop-engineering-issue-batch-sop.md)，再按其中流程逐項執行。每個 issue 都要獨立驗收與 checkpoint；單一 issue 受阻時，不要因此停止其他不相依的 issue。預設為每個通過驗收的 issue 建立 PR 後立即繼續下一個不相依 issue，不等待人工審核或合併；「把 issue 的任務全部執行完畢」本身不授權 AI 合併到預設分支。只有使用者明確要求 AI 合併時，才依 SOP 的授權合併模式處理，且不得繞過分支保護或必要檢查。
+
+- 使用者明列的 issue 清單是本輪範圍。使用者說要完成全部 issue 但未列編號時，以 Speclet Roadmap 中非 Done 的 issue 為佇列；依 In Progress 優先、再依 Priority 和 issue 編號排序。不要擴大到 Roadmap 以外的 GitHub issue。
+- 驗收失敗時，記錄實際命令、完整錯誤與已嘗試的不同修正；保留未完成的 Speclet task，issue 保持 open，Roadmap 保持 In Progress。若有變更，提交並 push 到該 issue 的 WIP branch；有可審查差異時建立或更新 draft PR，清楚記錄通過、失敗、未執行項目和下一步，不加 `Fixes #N`。
+- 受阻 issue checkpoint 完成後，繼續下一個不相依的 issue。若沒有安全可行的下一步、需要使用者決定／操作，或相同失敗在三種不同根因假設下仍無進展，先通知受阻原因，再繼續其他可執行項目。
+- `.agent_task_state.md` 已列入 `.gitignore`，只能當本機暫存提示，不能作為唯一或持久進度紀錄。跨會話狀態以 GitHub Roadmap、issue、已 push 的 branch／PR 及 repo 內 Speclet tasks/archive 為準；必要的阻塞證據依 SOP 保存。
+- 驗收通過且最終 PR 合併到預設分支後，確認 issue 已關閉；若 GitHub 未自動關閉，手動以 completed 關閉，再確認 Roadmap 為 Done。`Linked pull requests` 應反映 issue 關聯的 PR；若未顯示，依 SOP 修復 issue–PR 關聯，不把它當成可手動切換的 URL 欄位。
+- 整批結束時分別回報實作已完成但 PR 待審／待合併、已合併交付與受阻的 issue，以及 commit／PR、Roadmap 與 issue 狀態、驗收證據和下一步。
+
 ## Herdr mod 同步與驗證（獨立於 Speclet）
 
 此流程適用於 `integrations/herdr/` 下會改變 mod、layout 或同步工具行為的程式修改，不依賴是否建立或完成 Speclet change。單純編輯文件不必同步。
