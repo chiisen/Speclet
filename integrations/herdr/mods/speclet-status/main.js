@@ -206,16 +206,6 @@ export default class SpecletStatus extends View {
           .child(v_flex().flex_1().child(div().font_semibold().child("Speclet 任務狀態")).child(
             div().text_size(11).text_color(t.muted).child(projectName(this.project.cwd)),
           ))
-          .child(
-            div()
-              .px(8)
-              .py(5)
-              .rounded(5)
-              .cursor_pointer()
-              .hover((style) => style.bg(t.hover))
-              .on_click(() => this.refresh(cx))
-              .child("重新整理"),
-          )
       )
       .child(
         v_flex()
