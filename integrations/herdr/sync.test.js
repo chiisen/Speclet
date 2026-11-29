@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -95,27 +94,49 @@ test("sync result separates verified installation from pending screen review", a
         return { code: 0, stdout: "", stderr: "" };
       },
       checkSpecletCli: () => ({ status: "available", version: "test" }),
-      installLayout: (targetHome) => {
-        const layout = path.join(targetHome, "layouts", "speclet.json");
-        mkdirSync(path.dirname(layout), { recursive: true });
-        writeFileSync(layout, JSON.stringify({
-          type: "row",
-          children: [
-            { id: "work", size: { weight: 4 } },
-            { id: "speclet-status", size: { weight: 1 }, min: 280, max: 640, content: { mod: "speclet-status" } },
-          ],
-        }));
-      },
     });
 
     assert.equal(report.modFiles.status, "synced");
     assert.equal(report.hashes.status, "passed");
     assert.equal(report.modCheck.status, "passed");
-    assert.equal(report.layout.status, "verified");
+    assert.equal(report.layout.status, "not-managed");
     assert.equal(report.activeLayout.status, "speclet");
     assert.equal(report.herdrCli.status, "available");
     assert.equal(report.screen.status, "pending");
     assert.equal(report.overall, "ready");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("sync does not install a fixed layout or rewrite the user's layout", async () => {
+  assert.equal(typeof syncModule.synchronizeHerdr, "function");
+
+  const root = await mkdtemp(path.join(tmpdir(), "herdr-sync-layout-test-"));
+  const source = path.join(root, "source");
+  const home = path.join(root, "herdr-home");
+  const layoutFile = path.join(home, "layouts", "speclet.json");
+  const layout = JSON.stringify({ type: "row", children: [{ id: "work" }] });
+  await mkdir(source, { recursive: true });
+  await mkdir(path.dirname(layoutFile), { recursive: true });
+  await writeFile(path.join(source, "main.js"), "managed");
+  await writeFile(layoutFile, layout);
+  let layoutCommandCalled = false;
+
+  try {
+    syncModule.synchronizeHerdr({
+      sourceModDir: source,
+      home,
+      runHerdr: (command) => {
+        if (command === "check") return { code: 0, stdout: "", stderr: "" };
+        if (command === "do") layoutCommandCalled = true;
+        return { code: 0, stdout: '{"layout":"main","errors":[]}', stderr: "" };
+      },
+      checkSpecletCli: () => ({ status: "available" }),
+    });
+
+    assert.equal(layoutCommandCalled, false);
+    assert.equal(await readFile(layoutFile, "utf8"), layout);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
