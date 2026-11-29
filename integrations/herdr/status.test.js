@@ -6,6 +6,7 @@ const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
 const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
 const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
 const requirements = await import("./mods/speclet-status/requirements.js").catch(() => ({}));
+const locale = await import("./mods/speclet-status/i18n.js").catch(() => ({}));
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 const mainSource = await readFile(new URL("./mods/speclet-status/main.js", import.meta.url), "utf8");
 
@@ -76,7 +77,7 @@ test("task parser treats an empty task file as an empty list", () => {
 });
 
 test("task parser rejects malformed task checkbox lines", () => {
-  assert.throws(() => tasks.parseTasks("- [x] missing-id\n"), /格式錯誤/);
+  assert.throws(() => tasks.parseTasks("- [x] missing-id\n"), (error) => error.messageKey === "taskLineInvalid");
 });
 
 test("requirement parser preserves delta type, capability, title, and scenarios", () => {
@@ -99,7 +100,10 @@ test("requirement parser ignores heading-like text inside code fences", () => {
 });
 
 test("requirement parser rejects unrecognized delta formats", () => {
-  assert.throws(() => requirements.parseRequirements("### Requirement: Missing type\nBody\n", "cap"), /變更類型/);
+  assert.throws(
+    () => requirements.parseRequirements("### Requirement: Missing type\nBody\n", "cap"),
+    (error) => error.messageKey === "requirementTypeMissing",
+  );
 });
 
 test("project key includes machine and working directory", () => {
@@ -118,6 +122,27 @@ test("palette opens the status mod in a right split pane", () => {
 test("status pane updates automatically without a manual refresh control", () => {
   assert.match(mainSource, /cx\.timer\.every\(10000,/);
   assert.doesNotMatch(mainSource, /重新整理/);
+});
+
+test("language preference defaults to English and preserves supported choices", () => {
+  assert.equal(locale.normalizeLocale(undefined), "en");
+  assert.equal(locale.normalizeLocale("en"), "en");
+  assert.equal(locale.normalizeLocale("zh-TW"), "zh-TW");
+  assert.equal(locale.normalizeLocale("fr"), "en");
+});
+
+test("status interface has English and Traditional Chinese translations", () => {
+  assert.equal(locale.translate("en", "statusTitle"), "Task status");
+  assert.equal(locale.translate("zh-TW", "statusTitle"), "任務狀態");
+  assert.equal(locale.translate("en", "taskLineInvalid", { line: 3 }), "Invalid task format on line 3.");
+  assert.equal(locale.translate("zh-TW", "taskLineInvalid", { line: 3 }), "tasks.md 第 3 行任務格式錯誤。");
+});
+
+test("status pane reads and persists its language in Herdr shared storage", () => {
+  assert.match(mainSource, /shared\(LOCALE_KEY\)/);
+  assert.match(mainSource, /setShared\(LOCALE_KEY, target\)/);
+  assert.match(mainSource, /languageOption\("en", "EN"\)/);
+  assert.match(mainSource, /languageOption\("zh-TW", "繁中"\)/);
 });
 
 test("updated status mod closes only its legacy popup overlay", () => {

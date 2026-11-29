@@ -1,10 +1,11 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, spaces, theme } from "herdr";
+import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, setShared, shared, spaces, theme } from "herdr";
 import { progressForChange, projectKey, statusFromResult } from "./status.js";
 import { closeLegacyOverlay, taskDetailsOverlaySpec } from "./overlay.js";
 import { parseTasks } from "./tasks.js";
 import { parseRequirements } from "./requirements.js";
+import { errorMessage, LOCALE_KEY, messageError, normalizeLocale, translate } from "./i18n.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
 
@@ -60,10 +61,11 @@ export default class SpecletStatus extends View {
 
   loadTasks(cx) {
     const { cwd, on, changeName } = this.taskDetails;
+    let locale = normalizeLocale(shared(LOCALE_KEY));
     if (typeof cwd !== "string" || cwd.length === 0
       || typeof changeName !== "string" || changeName.length === 0
       || changeName === "." || changeName === ".." || /[\\/]/.test(changeName)) {
-      this.taskState = { kind: "error", message: "無法辨識這個變更的任務檔路徑。" };
+      this.taskState = { kind: "error", message: translate(locale, "invalidTaskPath") };
       return;
     }
     const root = cwd.replace(/[\\/]+$/, "");
@@ -81,17 +83,20 @@ export default class SpecletStatus extends View {
           ],
           options),
         ]);
-        if (taskMarkdown === null) throw new Error("找不到這個變更的 tasks.md。");
+        if (taskMarkdown === null) throw messageError("tasksFileMissing");
         if (specFiles.code !== 0) {
-          throw new Error(specFiles.stderr.trim().split("\n")[0] || `列舉規格差異結束碼 ${specFiles.code}`);
+          throw messageError("listSpecsFailed", {
+            code: specFiles.code,
+            detail: specFiles.stderr.trim().split("\n")[0] || "",
+          });
         }
         const tasks = parseTasks(taskMarkdown);
         const paths = specFiles.stdout.trim() ? specFiles.stdout.trim().split(/\r?\n/) : [];
         const requirementGroups = await Promise.all(paths.map(async (relativePath) => {
           const match = /^speclet\/changes\/[^/]+\/specs\/([^/]+)\/spec\.md$/.exec(relativePath);
-          if (!match) throw new Error(`無法辨認規格差異路徑：${relativePath}`);
+          if (!match) throw messageError("invalidSpecPath", { path: relativePath });
           const markdown = await readTextFile(`${root}/${relativePath}`, { on });
-          if (markdown === null) throw new Error(`找不到規格差異檔：${relativePath}`);
+          if (markdown === null) throw messageError("specFileMissing", { path: relativePath });
           return parseRequirements(markdown, match[1]);
         }));
         this.taskState = {
@@ -100,7 +105,8 @@ export default class SpecletStatus extends View {
           requirements: requirementGroups.flat(),
         };
       } catch (error) {
-        this.taskState = { kind: "error", message: String(error?.message ?? error) };
+        locale = normalizeLocale(shared(LOCALE_KEY));
+        this.taskState = { kind: "error", message: errorMessage(error, locale) };
       }
       cx.notify();
     });
@@ -123,7 +129,11 @@ export default class SpecletStatus extends View {
         if (directory.code === 1) {
           next = statusFromResult({ initialized: false });
         } else if (directory.code !== 0) {
-          next = { kind: "cli-error", message: directory.stderr.trim().split("\n")[0] || `檢查 speclet/ 結束碼 ${directory.code}` };
+          next = {
+            kind: "cli-error",
+            message: directory.stderr.trim().split("\n")[0]
+              || translate(normalizeLocale(shared(LOCALE_KEY)), "checkSpecletDirFailed", { code: directory.code }),
+          };
         } else {
           const result = await exec("speclet", ["change", "list", "--json"], options);
           next = statusFromResult({ initialized: true, result });
@@ -142,6 +152,7 @@ export default class SpecletStatus extends View {
     if (this.taskDetails) return this.renderTaskDetails();
     this.followProject(cx);
     const t = theme();
+    const locale = normalizeLocale(shared(LOCALE_KEY));
     const state = this.state;
     const changeCard = (change) => {
       const progress = progressForChange(change);
@@ -181,15 +192,26 @@ export default class SpecletStatus extends View {
             ),
         );
     };
-    const message = {
-      loading: "讀取 Speclet 任務狀態…",
-      "no-project": "目前沒有可讀取的 Herdr 專案。",
-      uninitialized: "這個專案尚未初始化 Speclet。請在專案根目錄執行 speclet init。",
-      "missing-cli": "找不到 speclet 可執行檔。請依 Speclet README 安裝 CLI，並確認 Herdr 可從 PATH 執行 speclet。",
-      "invalid-json": "Speclet CLI 回傳的 JSON 格式無效，請更新或檢查 CLI。",
-      empty: "目前沒有進行中的 Speclet 變更。",
-      "cli-error": state.message,
-    }[state.kind];
+    const message = state.kind === "cli-error"
+      ? state.message
+      : translate(locale, {
+        loading: "loadingStatus",
+        "no-project": "noProject",
+        uninitialized: "uninitialized",
+        "missing-cli": "missingCli",
+        "invalid-json": "invalidJson",
+        empty: "emptyStatus",
+      }[state.kind] ?? "loadFailure");
+    const languageOption = (target, label) =>
+      div()
+        .id(`locale-${target}`)
+        .px(4)
+        .py(4)
+        .rounded(4)
+        .cursor_pointer()
+        .bg(locale === target ? t.hover : t.popover)
+        .on_click(() => setShared(LOCALE_KEY, target))
+        .child(label);
 
     return v_flex()
       .size_full()
@@ -203,9 +225,16 @@ export default class SpecletStatus extends View {
           .flex_none()
           .items_center()
           .gap(8)
-          .child(v_flex().flex_1().child(div().font_semibold().child("Speclet 任務狀態")).child(
+          .child(v_flex().flex_1().child(div().font_semibold().child(translate(locale, "statusTitle"))).child(
             div().text_size(11).text_color(t.muted).child(projectName(this.project.cwd)),
           ))
+          .child(
+            h_flex()
+              .items_center()
+              .gap(2)
+              .child(languageOption("en", "EN"))
+              .child(languageOption("zh-TW", "繁中")),
+          )
       )
       .child(
         v_flex()
@@ -218,15 +247,16 @@ export default class SpecletStatus extends View {
             el.children(state.changes.map(changeCard)),
           )
           .when(state.kind !== "changes", (el) =>
-            el.child(div().text_color(state.kind === "cli-error" ? t.blocked : t.muted).child(message ?? "讀取失敗。")),
+            el.child(div().text_color(state.kind === "cli-error" ? t.blocked : t.muted).child(message ?? translate(locale, "loadFailure"))),
           ),
       );
   }
 
   renderTaskDetails() {
     const t = theme();
+    const locale = normalizeLocale(shared(LOCALE_KEY));
     const state = this.taskState;
-    const message = state.kind === "loading" ? "讀取任務內容…" : state.message;
+    const message = state.kind === "loading" ? translate(locale, "loadingTasks") : state.message;
 
     return v_flex()
       .size_full()
@@ -251,7 +281,7 @@ export default class SpecletStatus extends View {
               .on_click(() => {
                 if (typeof this.taskDetails.overlay === "string") closeOverlay(this.taskDetails.overlay);
               })
-              .child("關閉"),
+              .child(translate(locale, "close")),
           ),
       )
       .when(state.kind === "details", (el) =>
@@ -262,9 +292,9 @@ export default class SpecletStatus extends View {
             .min_h(0)
             .overflow_y_scrollbar()
             .gap(4)
-            .child(div().font_semibold().child("任務"))
+            .child(div().font_semibold().child(translate(locale, "tasksTitle")))
             .when(state.tasks.length === 0, (list) =>
-              list.child(div().text_color(t.muted).child("目前沒有任務。")),
+              list.child(div().text_color(t.muted).child(translate(locale, "noTasks"))),
             )
             .children(state.tasks.map((task) =>
               h_flex()
@@ -278,9 +308,9 @@ export default class SpecletStatus extends View {
                 .child(div().flex_none().text_color(t.muted).child(task.id))
                 .child(div().flex_1().min_w_0().child(task.text)),
             ))
-            .child(div().font_semibold().py(4).child("Requirement"))
+            .child(div().font_semibold().py(4).child(translate(locale, "requirementsTitle")))
             .when(state.requirements.length === 0, (list) =>
-              list.child(div().text_color(t.muted).child("尚無 Requirement。")),
+              list.child(div().text_color(t.muted).child(translate(locale, "noRequirements"))),
             )
             .children(state.requirements.map((requirement, index) =>
               v_flex()
@@ -304,7 +334,7 @@ export default class SpecletStatus extends View {
         ),
       )
       .when(state.kind !== "details", (el) =>
-        el.child(div().text_color(state.kind === "error" ? t.blocked : t.muted).child(message ?? "讀取失敗。")),
+        el.child(div().text_color(state.kind === "error" ? t.blocked : t.muted).child(message ?? translate(locale, "loadFailure"))),
       );
   }
 }
