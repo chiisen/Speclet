@@ -7,6 +7,7 @@ const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}
 const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
 const requirements = await import("./mods/speclet-status/requirements.js").catch(() => ({}));
 const changeCard = await import("./mods/speclet-status/change-card.js").catch(() => ({}));
+const cards = await import("./mods/speclet-status/task-cards.js").catch(() => ({}));
 const locale = await import("./mods/speclet-status/i18n.js").catch(() => ({}));
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 const mainSource = await readFile(new URL("./mods/speclet-status/main.js", import.meta.url), "utf8");
@@ -109,6 +110,66 @@ test("task parser treats an empty task file as an empty list", () => {
 
 test("task parser rejects malformed task checkbox lines", () => {
   assert.throws(() => tasks.parseTasks("- [x] missing-id\n"), (error) => error.messageKey === "taskLineInvalid");
+});
+
+test("task card title uses the selected display title and falls back to the change name", () => {
+  const proposal = `---\n\ndisplay_title:\n  en: "SVG quest cards"\n  zh-TW: "SVG 遊戲任務卡片"\n---\n`;
+
+  assert.equal(cards.displayTitle(proposal, "en", "herdr-svg-game-cards"), "SVG quest cards");
+  assert.equal(cards.displayTitle(proposal, "zh-TW", "herdr-svg-game-cards"), "SVG 遊戲任務卡片");
+  assert.equal(cards.displayTitle(proposal, "ja", "herdr-svg-game-cards"), "herdr-svg-game-cards");
+  assert.equal(cards.displayTitle(null, "en", "herdr-svg-game-cards"), "herdr-svg-game-cards");
+});
+
+test("task card progress maps unfinished, complete, and empty lists to mascot states", () => {
+  assert.deepEqual(cards.taskCardSummary([]), { done: 0, total: 0, state: "idle" });
+  assert.deepEqual(cards.taskCardSummary([
+    { done: false },
+    { done: false },
+  ]), { done: 0, total: 2, state: "idle" });
+  assert.deepEqual(cards.taskCardSummary([
+    { done: true },
+    { done: false },
+  ]), { done: 1, total: 2, state: "working" });
+  assert.deepEqual(cards.taskCardSummary([
+    { done: true },
+    { done: true },
+  ]), { done: 2, total: 2, state: "complete" });
+});
+
+test("Requirement toggle updates its state and notifies the current event context", () => {
+  const view = { requirementsExpanded: false };
+  let notifications = 0;
+  const eventContext = { notify: () => { notifications += 1; } };
+
+  cards.toggleRequirements(view, eventContext);
+  assert.equal(view.requirementsExpanded, true);
+  cards.toggleRequirements(view, eventContext);
+  assert.equal(view.requirementsExpanded, false);
+  assert.equal(notifications, 2);
+});
+
+test("task card helpers resolve bundled mascot and task SVGs", async () => {
+  const assets = [
+    cards.mascotAsset("idle"),
+    cards.mascotAsset("working"),
+    cards.mascotAsset("complete"),
+    cards.taskStatusAsset(true),
+    cards.taskStatusAsset(false),
+  ];
+
+  assert.deepEqual(assets, [
+    "mods/speclet-status/assets/mascot-idle.svg",
+    "mods/speclet-status/assets/mascot-working.svg",
+    "mods/speclet-status/assets/mascot-complete.svg",
+    "mods/speclet-status/assets/task-done.svg",
+    "mods/speclet-status/assets/task-todo.svg",
+  ]);
+  for (const asset of assets) {
+    const contents = await readFile(new URL(`./mods/speclet-status/assets/${asset.split("/").at(-1)}`, import.meta.url), "utf8");
+    assert.match(contents, /<svg\b[^>]*viewBox=/);
+    assert.doesNotMatch(contents, /(?:href|src)\s*=\s*["']https?:/i);
+  }
 });
 
 test("requirement parser preserves delta type, capability, title, and scenarios", () => {

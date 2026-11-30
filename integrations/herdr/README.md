@@ -36,6 +36,8 @@ herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 - 專案未初始化、CLI 不存在、CLI 失敗和輸出不是有效 JSON 會顯示不同提示，不會把錯誤當成空清單。
 - Herdr 桌面 pane 需在 Herdr 中實際開啟才完成畫面驗收；純 Node 測試不代表桌面畫面已驗證。
 
+點擊變更卡片時，任務明細以精簡遊戲任務卡顯示 proposal 的雙語 `display_title`、change slug、任務完成數與本地 SVG 小夥伴。任務列保留 ID 與原文，完成狀態以本地 SVG 圖示呈現；Requirement 區預設收合，點擊標題列展開。若提案標題缺漏或無法讀取，會使用 change slug。素材隨 `speclet-status` mod 同步，不連線下載，也不加入點數或獎勵。
+
 ## 測試
 
 ~~~sh

@@ -7,6 +7,7 @@ import { parseTasks } from "./tasks.js";
 import { parseRequirements } from "./requirements.js";
 import { errorMessage, LOCALE_KEY, messageError, normalizeLocale, translate } from "./i18n.js";
 import { changeIconAsset, displayTitle } from "./change-card.js";
+import { mascotAsset, taskCardSummary, taskStatusAsset, toggleRequirements } from "./task-cards.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
 
@@ -32,6 +33,7 @@ export default class SpecletStatus extends View {
     if (properties?.view === "tasks") {
       this.taskDetails = properties;
       this.taskState = { kind: "loading" };
+      this.requirementsExpanded = false;
       this.loadTasks(cx);
       return;
     }
@@ -74,8 +76,9 @@ export default class SpecletStatus extends View {
     cx.spawn(async (cx) => {
       try {
         const options = { cwd, on, timeout: 5000 };
-        const [taskMarkdown, specFiles] = await Promise.all([
+        const [taskMarkdown, proposal, specFiles] = await Promise.all([
           readTextFile(file, { on }),
+          readTextFile(`${root}/speclet/changes/${changeName}/proposal.md`, { on }).catch(() => null),
           exec("sh", [
             "-c",
             'for file in "speclet/changes/$1/specs/"*/spec.md; do [ -f "$file" ] || continue; printf "%s\\n" "$file"; done',
@@ -102,8 +105,10 @@ export default class SpecletStatus extends View {
         }));
         this.taskState = {
           kind: "details",
+          proposal,
           tasks,
           requirements: requirementGroups.flat(),
+          summary: taskCardSummary(tasks),
         };
       } catch (error) {
         locale = normalizeLocale(shared(LOCALE_KEY));
@@ -279,6 +284,10 @@ export default class SpecletStatus extends View {
     const locale = normalizeLocale(shared(LOCALE_KEY));
     const state = this.taskState;
     const message = state.kind === "loading" ? translate(locale, "loadingTasks") : state.message;
+    const title = state.kind === "details"
+      ? displayTitle(state.proposal, locale, this.taskDetails.changeName)
+      : this.taskDetails.changeName;
+    const summary = state.kind === "details" ? state.summary : null;
 
     return v_flex()
       .size_full()
@@ -309,11 +318,50 @@ export default class SpecletStatus extends View {
       .when(state.kind === "details", (el) =>
         el.child(
           v_flex()
+            .id("speclet-task-card-summary")
+            .flex_none()
+            .gap(8)
+            .p(10)
+            .rounded(8)
+            .bg(t.hover)
+            .child(
+              h_flex()
+                .items_center()
+                .gap(10)
+                .child(image(mascotAsset(summary.state)).w(56).h(56))
+                .child(
+                  v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(4)
+                    .child(div().font_semibold().truncate().child(title))
+                    .child(div().text_size(11).text_color(t.muted).truncate().child(this.taskDetails.changeName))
+                    .child(div().text_size(12).text_color(t.muted).child(`${summary.done}/${summary.total} ${translate(locale, "tasksTitle")}`)),
+                ),
+            )
+            .child(
+              div()
+                .w_full()
+                .h(5)
+                .rounded_full()
+                .overflow_hidden()
+                .bg(t.border)
+                .when(summary.total > 0, (track) =>
+                  track.child(
+                    div()
+                      .h_full()
+                      .w(`${summary.done / summary.total * 100}%`)
+                      .bg(t[summary.state === "complete" ? "done" : summary.state === "working" ? "working" : "muted"]),
+                  ),
+                ),
+            ),
+        ).child(
+          v_flex()
             .id("speclet-task-details-list")
             .flex_1()
             .min_h(0)
             .overflow_y_scrollbar()
-            .gap(4)
+            .gap(6)
             .child(div().font_semibold().child(translate(locale, "tasksTitle")))
             .when(state.tasks.length === 0, (list) =>
               list.child(div().text_color(t.muted).child(translate(locale, "noTasks"))),
@@ -324,35 +372,51 @@ export default class SpecletStatus extends View {
                 .items_start()
                 .gap(8)
                 .px(8)
-                .py(6)
-                .rounded(5)
-                .child(div().flex_none().text_color(task.done ? t.done : t.muted).child(task.done ? "☑" : "☐"))
-                .child(div().flex_none().text_color(t.muted).child(task.id))
+                .py(7)
+                .rounded(6)
+                .bg(t.hover)
+                .child(image(taskStatusAsset(task.done)).flex_none().w(18).h(18))
+                .child(div().flex_none().text_size(11).text_color(t.muted).child(task.id))
                 .child(div().flex_1().min_w_0().child(task.text)),
             ))
-            .child(div().font_semibold().py(4).child(translate(locale, "requirementsTitle")))
-            .when(state.requirements.length === 0, (list) =>
-              list.child(div().text_color(t.muted).child(translate(locale, "noRequirements"))),
-            )
-            .children(state.requirements.map((requirement, index) =>
-              v_flex()
-                .id(`requirement-${index}`)
-                .gap(4)
+            .child(
+              h_flex()
+                .id("speclet-requirements-toggle")
+                .items_center()
+                .gap(8)
                 .px(8)
-                .py(6)
-                .rounded(5)
-                .child(
-                  h_flex()
-                    .items_center()
-                    .gap(8)
-                    .child(div().flex_1().min_w_0().text_color(t.muted).child(requirement.capability))
-                    .child(div().flex_none().text_color(t.muted).child(requirement.operation)),
-                )
-                .child(div().font_semibold().child(requirement.title))
-                .children(requirement.body.split(/\r?\n/).map((line, lineIndex) =>
-                  div().id(`requirement-${index}-line-${lineIndex}`).child(line),
-                )),
-            )),
+                .py(7)
+                .rounded(6)
+                .bg(t.hover)
+                .cursor_pointer()
+                .on_click((_event, eventCx) => toggleRequirements(this, eventCx))
+                .child(div().flex_1().font_semibold().child(translate(locale, "requirementsTitle")))
+                .child(div().text_color(t.muted).child(this.requirementsExpanded ? "▾" : "▸")),
+            )
+            .when(this.requirementsExpanded && state.requirements.length === 0, (list) =>
+              list.child(div().px(8).text_color(t.muted).child(translate(locale, "noRequirements"))),
+            )
+            .when(this.requirementsExpanded, (list) =>
+              list.children(state.requirements.map((requirement, index) =>
+                v_flex()
+                  .id(`requirement-${index}`)
+                  .gap(4)
+                  .px(8)
+                  .py(6)
+                  .rounded(5)
+                  .child(
+                    h_flex()
+                      .items_center()
+                      .gap(8)
+                      .child(div().flex_1().min_w_0().text_color(t.muted).child(requirement.capability))
+                      .child(div().flex_none().text_color(t.muted).child(requirement.operation)),
+                  )
+                  .child(div().font_semibold().child(requirement.title))
+                  .children(requirement.body.split(/\r?\n/).map((line, lineIndex) =>
+                    div().id(`requirement-${index}-line-${lineIndex}`).child(line),
+                  )),
+              )),
+            ),
         ),
       )
       .when(state.kind !== "details", (el) =>
