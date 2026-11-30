@@ -28,6 +28,8 @@ herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 
 臨時 pane 留在目前 tab，可使用 Herdr pane 控制調整、關閉或再次開啟。分割比例由 Herdr 決定。pane 會跟隨目前 Herdr 專案；切換專案時清除舊資料並重新讀取。每 10 秒自動更新，不提供手動重新整理按鈕。介面支援英文與繁體中文，首次使用預設英文；語系偏好會保存在 Herdr shared state，並在下次開啟時沿用。任務名稱和內容維持原文。
 
+右側 pane 的每張變更卡片依目前語系顯示 proposal 的 `display_title`，change slug 作為次要識別並附本地 SVG 圖示。若提案或目前語系標題缺漏、空白或無法讀取，卡片使用 change slug，仍保留任務數、進度條及點擊開啟唯讀明細。
+
 ## 限制
 
 - mod 只執行 `speclet change list --json` 和檢查 `speclet/` 是否存在；不會寫入 Speclet 資料、勾選任務、派工或呼叫 agent。

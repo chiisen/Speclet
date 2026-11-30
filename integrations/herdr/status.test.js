@@ -6,6 +6,7 @@ const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
 const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
 const tasks = await import("./mods/speclet-status/tasks.js").catch(() => ({}));
 const requirements = await import("./mods/speclet-status/requirements.js").catch(() => ({}));
+const changeCard = await import("./mods/speclet-status/change-card.js").catch(() => ({}));
 const locale = await import("./mods/speclet-status/i18n.js").catch(() => ({}));
 const manifest = JSON.parse(await readFile(new URL("./mods/speclet-status/mod.json", import.meta.url), "utf8"));
 const mainSource = await readFile(new URL("./mods/speclet-status/main.js", import.meta.url), "utf8");
@@ -63,6 +64,36 @@ test("change progress uses completion state and avoids dividing by zero", () => 
   assert.deepEqual(model.progressForChange({ done: 2, total: 4 }), { color: "working", ratio: 0.5 });
   assert.deepEqual(model.progressForChange({ done: 4, total: 4 }), { color: "done", ratio: 1 });
   assert.deepEqual(model.progressForChange({ done: 0, total: 0 }), { color: "muted", ratio: null });
+});
+
+test("change card title uses the selected display_title language", () => {
+  const proposal = `---\n\ndisplay_title:\n  en: "Readable task title"\n  zh-TW: "易讀任務標題"\n---\n`;
+
+  assert.equal(changeCard.displayTitle(proposal, "en", "my-change"), "Readable task title");
+  assert.equal(changeCard.displayTitle(proposal, "zh-TW", "my-change"), "易讀任務標題");
+});
+
+test("change card title falls back to slug when proposal metadata is missing or blank", () => {
+  assert.equal(changeCard.displayTitle(null, "en", "my-change"), "my-change");
+  assert.equal(changeCard.displayTitle("# Proposal\n", "en", "my-change"), "my-change");
+  assert.equal(changeCard.displayTitle(
+    `---\n\ndisplay_title:\n  en: ""\n  zh-TW: "可用標題"\n---\n`,
+    "en",
+    "my-change",
+  ), "my-change");
+  assert.equal(changeCard.displayTitle(
+    `---\n\ndisplay_title:\n  zh-TW: "可用標題"\n---\n`,
+    "en",
+    "my-change",
+  ), "my-change");
+});
+
+test("change card icon uses a bundled local SVG asset", async () => {
+  const asset = changeCard.changeIconAsset();
+  assert.equal(asset, "mods/speclet-status/assets/change-card.svg");
+  const contents = await readFile(new URL("./mods/speclet-status/assets/change-card.svg", import.meta.url), "utf8");
+  assert.match(contents, /<svg\b[^>]*viewBox=/);
+  assert.doesNotMatch(contents, /(?:href|src)\s*=\s*["']https?:/i);
 });
 
 test("task parser returns ids, completion state, and text", () => {
