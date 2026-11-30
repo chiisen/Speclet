@@ -6,6 +6,7 @@
 
 ### 新增
 
+- Herdr 右側任務狀態 pane 顯示雙語 proposal `display_title`、change slug 次要識別與本地 SVG 圖示；標題缺漏時回退到 change slug。
 - Speclet proposal 範本新增英文與繁體中文 `display_title` metadata。
 - Herdr Speclet 任務狀態 mod 支援英文與繁體中文切換，預設英文並保存使用者偏好。
 - Herdr 任務明細視窗列出變更規格差異中的 Requirement。

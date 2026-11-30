@@ -1,4 +1,4 @@
-import { View, div } from "gpui-kit";
+import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, setShared, shared, spaces, theme } from "herdr";
 import { progressForChange, projectKey, statusFromResult } from "./status.js";
@@ -6,6 +6,7 @@ import { closeLegacyOverlay, taskDetailsOverlaySpec } from "./overlay.js";
 import { parseTasks } from "./tasks.js";
 import { parseRequirements } from "./requirements.js";
 import { errorMessage, LOCALE_KEY, messageError, normalizeLocale, translate } from "./i18n.js";
+import { changeIconAsset, displayTitle } from "./change-card.js";
 
 const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
 
@@ -137,6 +138,16 @@ export default class SpecletStatus extends View {
         } else {
           const result = await exec("speclet", ["change", "list", "--json"], options);
           next = statusFromResult({ initialized: true, result });
+          if (next.kind === "changes") {
+            const proposals = await Promise.all(next.changes.map(({ name }) =>
+              readTextFile(`${project.cwd.replace(/[\\/]+$/, "")}/speclet/changes/${name}/proposal.md`, { on: project.on })
+                .catch(() => null),
+            ));
+            next = {
+              ...next,
+              changes: next.changes.map((change, index) => ({ ...change, proposal: proposals[index] })),
+            };
+          }
         }
       } catch (error) {
         next = statusFromResult({ initialized: true, error });
@@ -156,6 +167,7 @@ export default class SpecletStatus extends View {
     const state = this.state;
     const changeCard = (change) => {
       const progress = progressForChange(change);
+      const title = displayTitle(change.proposal, locale, change.name);
       return v_flex()
         .id(`change-${change.name}`)
         .cursor_pointer()
@@ -172,7 +184,17 @@ export default class SpecletStatus extends View {
           h_flex()
             .items_center()
             .gap(8)
-            .child(div().flex_1().min_w_0().truncate().child(change.name))
+            .child(image(changeIconAsset()).flex_none().w(18).h(18))
+            .child(
+              v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap(2)
+                .child(div().min_w_0().truncate().child(title))
+                .when(title !== change.name, (details) =>
+                  details.child(div().min_w_0().truncate().text_size(10).text_color(t.muted).child(change.name)),
+                ),
+            )
             .child(div().flex_none().text_color(t.muted).child(`${change.done}/${change.total}`)),
         )
         .child(
