@@ -23,6 +23,17 @@
 - 只有使用者明確要求 AI 合併（例如「這批 PR 通過檢查後由你合併」），才採用「AI 合併」模式。此時逐一確認必要 CI、審核及分支保護條件皆已滿足後再合併；不得略過、偽造或繞過任何必要條件。若分支保護要求人類審核、檢查失敗或權限不足，保留 PR 等待處理，繼續下一個不相依 issue，並回報受阻狀態。
 - 在 AI 合併模式下，每個 PR 合併到預設分支後，才確認 issue 關閉與 Roadmap 為 Done，再繼續批次。一般 PR 模式則等人類之後合併；在那之前 issue 維持 open，Roadmap 維持非 Done。
 
+## Herdr 畫面驗收與 Windows 鎖定
+
+Herdr 畫面驗收需要桌面工作階段可互動。Windows 鎖定時，UI automation 無法替代實際畫面驗收；不可為了跑驗收停用日常電腦的鎖定。
+
+1. 對影響畫面或互動的變更，在首次同步出可用版本後儘早做短版冒煙測試。依變更檢查標題、SVG、主要互動、語系、視窗縮放及唯讀行為，及早發現 UI/API 問題。
+2. 若 Windows 已鎖定或 Herdr 無法操作，完成當下可執行的自動化測試、mod 同步、雜湊與 `herdr-app check`。在 checkpoint／PR 記下待驗 commit、專案路徑，並明列實際通過項目、未驗收畫面項目和解除阻塞的具體動作；不要把待驗收項目勾為完成或封存 change。
+3. UI 不可用不得中止其他不相依 issue。先保存目前 issue 的 checkpoint，接著繼續批次；恢復驗收時，從待驗 commit 重新同步 mod，確認雜湊通過且 Herdr 開啟同一個專案路徑，再檢查畫面。
+4. 只剩必要畫面驗收時，維持 [Draft PR（草稿合併請求）](../../README.md#draft-pr草稿合併請求)，讓使用者可檢視程式並按清單驗收。PR 必須明確標示畫面驗收待確認；在確認前不加 `Fixes #N`，issue 保持 open，Roadmap 保持 In Progress。
+5. 使用者明確回覆畫面驗收通過，或 agent 已實際完成畫面檢查後，在同一 PR branch 用 Speclet CLI 完成相應 task、封存 change，更新 PR 內容加入 `Fixes #N`，再轉成 Ready for review，依本輪授權的模式合併。
+6. 若使用者在驗收／封存前已合併 PR，保持未驗收 task 未完成、issue open、Roadmap 為 In Progress。確認合併版本的畫面驗收通過後，從最新 main 建立收尾 PR，補齊 Speclet 封存並以 `Fixes #N` 關聯 issue。長期無人值守驗收可另行評估專用測試 VM 或 UI 自動化，不要求日常 Windows 工作階段保持解鎖。
+
 ## 單一 Issue 內層迴圈
 
 對每個 issue 執行以下循環：

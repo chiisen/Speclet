@@ -154,22 +154,10 @@ JSON 每筆使用小駝峰欄位 `name`、`done` 和 `total`：
 
 `integrations/herdr/` 提供只讀的 Herdr 任務狀態 pane，顯示目前專案的進行中變更和任務完成數。這是獨立選用的 mod，不是 Speclet CLI 的執行期依賴。
 
-在 Herdr 主機安裝 mod。macOS／Linux 將 repo 路徑代換為此 repo 的位置：
+在執行 Herdr 桌面程式的電腦上，從 Speclet repo 根目錄安裝或更新 mod（Windows、macOS 和 Linux 適用）：
 
 ~~~sh
-HERDR_APP_HOME="$HOME/.config/herdr-app"
-mkdir -p "$HERDR_APP_HOME/mods"
-cp -R /path/to/Speclet/integrations/herdr/mods/speclet-status "$HERDR_APP_HOME/mods/"
-~~~
-
-Windows PowerShell 範例：
-
-~~~powershell
-$repo = 'D:\path\to\Speclet'
-$herdrHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME '.config\herdr-app' }
-$mods = Join-Path $herdrHome 'mods'
-New-Item -ItemType Directory -Force -Path $mods | Out-Null
-Copy-Item -Recurse (Join-Path $repo 'integrations\herdr\mods\speclet-status') $mods
+node integrations/herdr/scripts/sync-herdr.mjs
 ~~~
 
 在 Windows／Linux 按 Ctrl+Shift+P，或在 macOS 按 Command+Shift+P 開啟指令面板，搜尋「Speclet：任務狀態」。也可以執行：
@@ -178,7 +166,17 @@ Copy-Item -Recurse (Join-Path $repo 'integrations\herdr\mods\speclet-status') $m
 herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 ~~~
 
-面板會出現在目前 tab 焦點 pane 的右側，並隨目前 Herdr 專案切換而重新讀取狀態。預設分割比例由 Herdr 決定；可拖曳分隔線調整，狀態面板通常不需要一半寬度。每 10 秒自動更新，也可以按「重新整理」。Herdr 執行環境必須能從 `PATH` 找到 `speclet` CLI；完整安裝與限制見 [`integrations/herdr/README.md`](integrations/herdr/README.md)。
+面板會出現在目前 tab 焦點 pane 的右側，並隨目前 Herdr 專案切換而重新讀取狀態。分割比例由 Herdr 決定，可拖曳分隔線調整。任務狀態每 10 秒自動更新。Herdr 執行環境必須能從 `PATH` 找到 `speclet` CLI。完整安裝與限制見 [Herdr 整合 README](integrations/herdr/README.md)。
+
+如果 PR 標示「Herdr 畫面待驗收」，請在方便時解鎖 Windows，依 PR 指定的版本同步 mod，再用 Herdr 檢查。等畫面確認、Speclet 封存和 PR 更新完成後，再合併 PR。詳見 [畫面驗收與 Windows 鎖定](integrations/herdr/README.md#畫面驗收與-windows-鎖定)。
+
+#### Draft PR（草稿合併請求）
+
+Pull request（PR，合併請求）是開發者在 GitHub 上提出的建議，請團隊檢查某個分支的改動，再決定是否併入目標分支，例如 `main`。**Draft** 是「草稿」。看到 **Draft PR** 時，你可以打開 **Files changed** 查看改了哪些檔案，在 PR 留言，或依清單試用功能。開發者可以繼續把修正推到同一個分支，這些修正會出現在同一個 PR。
+
+**看到「Draft pull requests cannot be merged」時該怎麼做？** GitHub 會在草稿階段停用合併。先看 PR 說明還有哪個項目待確認。例如 Herdr 任務卡已寫好，但 Windows 鎖定前還沒確認 Requirement 能否展開。這時你可以等方便時解鎖，操作 PR 指定的版本，再回覆「點擊後能展開，再點一次能收合」。
+
+驗收通過後，維護者會完成 Speclet 封存，在原 PR 按 **Ready for review**（準備好接受審查）。按下後，改動仍在 PR 分支。等專案要求的審查和檢查通過，再執行 **Merge**（合併），改動才會進入目標分支。更多說明見 [GitHub 草稿 PR 文件](https://docs.github.com/en/pull-requests/reference/pull-requests#draft-pull-requests)。
 
 ### 語系設定
 

@@ -25,7 +25,7 @@
 1. 執行 `speclet change list --json`，並檢查本機同名 change 與新帶入的 `speclet/changes/archive/` 內容。
 2. 若 PR 已合併且 archive 的 `tasks.md` 全部完成，而本機 active 副本仍有未完成項目，先確認它確實是同一個 change，再用 `speclet task done <change> <task-id>` 同步完成狀態；不得只因名稱相同就把不同工作標成完成。
 3. 若 `speclet archive <change>` 回報封存目標已存在，逐檔比對 active 副本與既有 archive。只有在內容相同，或差異已確認是過時且不含唯一資訊後，才移除重複的 active 副本；有未解差異時保留檔案並回報，不可覆寫或刪除。
-4. 再執行 `speclet change list --json` 確認 active 清單正確。Herdr pane 會依目前開啟的專案路徑讀取 CLI 結果；必要時等候自動刷新或使用 pane 的「重新整理」，並確認畫面顯示。
+4. 再執行 `speclet change list --json` 確認 active 清單正確。Herdr pane 會依目前開啟的專案路徑讀取 CLI 結果；等候面板自動更新後確認畫面。
 
 ## 單一任務與 worktree 交付流程
 
@@ -41,7 +41,7 @@ worktree 的選擇依任務類型與驗收方式決定，不以「是否只有�
 使用者要求執行多個 issue，或說「把 issue 的任務全部執行完畢」時，先讀取 [`docs/agent-workflows/loop-engineering-issue-batch-sop.md`](docs/agent-workflows/loop-engineering-issue-batch-sop.md)，再按其中流程逐項執行。每個 issue 都要獨立驗收與 checkpoint；單一 issue 受阻時，不要因此停止其他不相依的 issue。預設為每個通過驗收的 issue 建立 PR 後立即繼續下一個不相依 issue，不等待人工審核或合併；「把 issue 的任務全部執行完畢」本身不授權 AI 合併到預設分支。只有使用者明確要求 AI 合併時，才依 SOP 的授權合併模式處理，且不得繞過分支保護或必要檢查。
 
 - 使用者明列的 issue 清單是本輪範圍。使用者說要完成全部 issue 但未列編號時，以 Speclet Roadmap 中非 Done 的 issue 為佇列；依 In Progress 優先、再依 Priority 和 issue 編號排序。不要擴大到 Roadmap 以外的 GitHub issue。
-- 驗收失敗時，記錄實際命令、完整錯誤與已嘗試的不同修正；保留未完成的 Speclet task，issue 保持 open，Roadmap 保持 In Progress。若有變更，提交並 push 到該 issue 的 WIP branch；有可審查差異時建立或更新 draft PR，清楚記錄通過、失敗、未執行項目和下一步，不加 `Fixes #N`。
+- 驗收失敗時，記錄實際命令、完整錯誤與已嘗試的不同修正；保留未完成的 Speclet task，issue 保持 open，Roadmap 保持 In Progress。若有變更，提交並 push 到該 issue 的 WIP branch；有可審查差異時建立或更新 [Draft PR（草稿合併請求）](README.md#draft-pr草稿合併請求)，清楚記錄通過、失敗、未執行項目和下一步，不加 `Fixes #N`。
 - 受阻 issue checkpoint 完成後，繼續下一個不相依的 issue。若沒有安全可行的下一步、需要使用者決定／操作，或相同失敗在三種不同根因假設下仍無進展，先通知受阻原因，再繼續其他可執行項目。
 - `.agent_task_state.md` 已列入 `.gitignore`，只能當本機暫存提示，不能作為唯一或持久進度紀錄。跨會話狀態以 GitHub Roadmap、issue、已 push 的 branch／PR 及 repo 內 Speclet tasks/archive 為準；必要的阻塞證據依 SOP 保存。
 - 驗收通過且最終 PR 合併到預設分支後，確認 issue 已關閉；若 GitHub 未自動關閉，手動以 completed 關閉，再確認 Roadmap 為 Done。`Linked pull requests` 應反映 issue 關聯的 PR；若未顯示，依 SOP 修復 issue–PR 關聯，不把它當成可手動切換的 URL 欄位。
@@ -59,6 +59,16 @@ worktree 的選擇依任務類型與驗收方式決定，不以「是否只有�
 6. Herdr mod 安裝在執行桌面 Herdr 的本機；若目前專案位於遠端 space，另確認遠端機器能執行 Speclet CLI。最終回報分別列出磁碟同步、CLI 載入檢查、Herdr PATH 上的 CLI、手動 pane 命令和畫面狀態，不可用其中一項代替其他項。
 7. Repo 根目錄的 `AGENTS.md` 是專案規則；`$HERDR_APP_HOME/AGENTS.md` 是 Herdr 產生的 app 使用指南，兩者用途不同，不要把專案規則寫進 app 產生檔。Herdr 文件會在 app 啟動時重寫其指南。
 8. 若 `AGENTS.md` 在工作途中更新，現有 agent 的上下文不一定同步更新。繼續 Herdr 工作或執行同步前，重新讀取最新的 repo `AGENTS.md`；若目前 harness 無法刷新指引，重新啟動 agent/session 後再繼續。
+
+### Herdr 畫面驗收與 Windows 鎖定
+
+- 變更影響 Herdr 畫面或互動時，在首次同步出可用版本後儘早做短版畫面冒煙測試；不要把第一次實際操作留到 issue 收尾。
+- Windows 鎖定或 Herdr 畫面無法操作時，不要停用日常電腦的鎖定，也不要宣稱畫面驗收通過。先完成可執行的測試、同步與載入檢查，記錄待驗收項目，並繼續其他不相依 issue。
+- 必要畫面驗收未完成時，維持 Draft PR。記下待驗 commit、專案路徑及操作清單。恢復驗收時從該版本重新同步 mod，確認雜湊和 Herdr 開啟的路徑。
+- 使用者明確確認畫面正常，或 agent 實際完成畫面檢查後，才用 Speclet CLI 完成對應 task、封存 change，並在同一個 PR 加入 `Fixes #<issue-number>`，再轉成 Ready for review。驗收前保持 issue open、Roadmap 為 In Progress，不封存未完成的 change。
+- 若 PR 在 Speclet change 封存前已合併，保持剩餘 task 未完成。確認畫面驗收通過後，從最新 main 建立收尾 PR 完成封存。長期無人值守的 UI 驗收應另評估專用測試 VM／自動化；不可要求日常 Windows 工作階段長時間保持解鎖。
+
+多 Issue 批次的 checkpoint、PR 與續跑細節見 [`docs/agent-workflows/loop-engineering-issue-batch-sop.md`](docs/agent-workflows/loop-engineering-issue-batch-sop.md)。
 
 ## 處理 Speclet 工作中發現的缺陷
 

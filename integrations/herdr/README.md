@@ -38,6 +38,15 @@ herdr-app do pane.split '{"direction":"right","mod":"speclet-status"}'
 
 點擊變更卡片時，任務明細以精簡遊戲任務卡顯示 proposal 的雙語 `display_title`、change slug、任務完成數與本地 SVG 小夥伴。任務列保留 ID 與原文，完成狀態以本地 SVG 圖示呈現；Requirement 區預設收合，點擊標題列展開。若提案標題缺漏或無法讀取，會使用 change slug。素材隨 `speclet-status` mod 同步，不連線下載，也不加入點數或獎勵。
 
+## 畫面驗收與 Windows 鎖定
+
+PR 標示「畫面待驗收」，表示還需要在 Herdr 桌面查看或操作。同步報告可能同時顯示 `overall: ready` 和 `screen: pending`，表示 mod 檔案、雜湊、載入與 CLI 檢查已通過，實際畫面仍待確認。Windows 鎖定時可先完成可執行的檢查、保留驗收清單，並繼續其他不相依的 issue。等方便時再解鎖操作，平時可照常鎖定電腦。
+
+1. 確認 PR 列出的待驗 commit（提交版本）與專案路徑。後續 issue 的同步可能已更新同一份本機 mod。
+2. 從待驗版本的 repo 根目錄重跑[同步指令](#安裝或更新)，確認報告顯示 `hashes: passed`。在 Herdr 開啟同一個專案路徑，關閉舊的狀態 pane，再用「Speclet：任務狀態」開啟。
+3. 依 PR 清單檢查改動，例如標題與 SVG 是否正確、點擊 Requirement 是否能展開及收合。回覆「畫面驗收通過」，或指出哪個項目與預期不同。
+4. 畫面通過後，維護者會完成 Speclet 封存並更新同一個 PR，加入 `Fixes #N`，再將 [Draft PR（草稿合併請求）](../../README.md#draft-pr草稿合併請求) 轉成 Ready for review。這時再合併。若 PR 已提早合併，畫面驗收仍須完成。Issue 會保持 open、Roadmap 維持 In Progress，等驗收通過並合併封存的收尾 PR 後再結案。
+
 ## 測試
 
 ~~~sh
