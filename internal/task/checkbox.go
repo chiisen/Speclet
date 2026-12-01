@@ -12,12 +12,18 @@ import (
 )
 
 var checkboxLine = regexp.MustCompile(`^([ \t]*)[-*+] \[([ xX])\](?:[ \t]|$)`)
-var taskIDLine = regexp.MustCompile(`^[-*+] \[[ xX]\] ([^ \t]+)(?:[ \t]+.*)?$`)
+var taskIDLine = regexp.MustCompile(`^[-*+] \[[ xX]\] ([^ \t]+)(?:[ \t]+(.*))?$`)
 
 // Count returns completed and total flat checkboxes in a task document.
 func Count(src []byte) (done, total int, err error) {
+	done, total, _, err = Summarize(src)
+	return
+}
+
+// Summarize also returns the first unchecked task in document order.
+func Summarize(src []byte) (done, total int, next string, err error) {
 	if !utf8.Valid(src) {
-		return 0, 0, i18n.Errorf("tasks document is not valid UTF-8")
+		return 0, 0, "", i18n.Errorf("tasks document is not valid UTF-8")
 	}
 	var fenceChar byte
 	fenceLength := 0
@@ -52,25 +58,27 @@ func Count(src []byte) (done, total int, err error) {
 			continue
 		}
 		if match[1] != "" {
-			return 0, 0, i18n.Errorf("nested checkbox at line %d is unsupported", lineNumber+1)
+			return 0, 0, "", i18n.Errorf("nested checkbox at line %d is unsupported", lineNumber+1)
 		}
 		idMatch := taskIDLine.FindStringSubmatch(line)
 		if idMatch == nil {
-			return 0, 0, i18n.Errorf("task checkbox at line %d has no task ID", lineNumber+1)
+			return 0, 0, "", i18n.Errorf("task checkbox at line %d has no task ID", lineNumber+1)
 		}
 		if seenIDs[idMatch[1]] {
-			return 0, 0, i18n.Errorf("task ID %q is duplicated at line %d", idMatch[1], lineNumber+1)
+			return 0, 0, "", i18n.Errorf("task ID %q is duplicated at line %d", idMatch[1], lineNumber+1)
 		}
 		seenIDs[idMatch[1]] = true
 		total++
 		if match[2] != " " {
 			done++
+		} else if next == "" {
+			next = strings.TrimSpace(idMatch[1] + " " + idMatch[2])
 		}
 	}
 	if fenceChar != 0 {
-		return 0, 0, i18n.Errorf("unclosed code fence")
+		return 0, 0, "", i18n.Errorf("unclosed code fence")
 	}
-	return done, total, nil
+	return done, total, next, nil
 }
 
 // SetDone updates only the checkbox for id after validating the complete task file.

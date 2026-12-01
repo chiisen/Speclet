@@ -16,6 +16,16 @@ test("status model is available", () => {
   assert.equal(typeof model.statusFromResult, "function");
 });
 
+test("change cards show pending, empty, completed, and older CLI states", () => {
+  assert.equal(model.nextTaskLabel({ done: 4, total: 5, nextTask: "T005 驗收畫面" }, "zh-TW"), "下一項待辦：T005 驗收畫面");
+  assert.equal(model.nextTaskLabel({ done: 0, total: 0 }, "zh-TW"), "尚未列出待辦");
+  assert.equal(model.nextTaskLabel({ done: 5, total: 5 }, "zh-TW"), "待確認封存");
+  assert.equal(model.nextTaskLabel({ done: 4, total: 5 }, "en"), "Open task details");
+  assert.equal(model.isLegacyListUsage({ code: 1, stderr: "用法：speclet change list [--names-only | --json]" }), true);
+  assert.equal(model.isLegacyListUsage({ code: 1, stderr: "tasks.md has an invalid checkbox" }), false);
+  assert.match(mainSource, /nextTaskLabel\(change, locale\)/);
+});
+
 test("uninitialized project is distinct from an empty change list", () => {
   assert.deepEqual(model.statusFromResult({ initialized: false }), { kind: "uninitialized" });
   assert.deepEqual(model.statusFromResult({ initialized: true, result: { code: 0, stdout: "[]\n" } }), { kind: "empty" });
