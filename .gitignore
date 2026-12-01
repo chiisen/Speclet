@@ -6,3 +6,10 @@ coverage.out
 
 # Local AI task handoff state
 .agent_task_state.md
+
+# 本機程式碼索引
+/.codegraph/
+
+# 兩台電腦透過 Git 共用 Project Memory 事件紀錄
+/.projectmem/*
+!/.projectmem/events.jsonl
