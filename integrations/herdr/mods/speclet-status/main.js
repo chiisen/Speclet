@@ -1,7 +1,7 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, setShared, shared, spaces, theme } from "herdr";
-import { progressForChange, projectKey, statusFromResult } from "./status.js";
+import { isLegacyListUsage, nextTaskLabel, progressForChange, projectKey, statusFromResult } from "./status.js";
 import { closeLegacyOverlay, taskDetailsOverlaySpec } from "./overlay.js";
 import { parseTasks } from "./tasks.js";
 import { parseRequirements } from "./requirements.js";
@@ -141,7 +141,10 @@ export default class SpecletStatus extends View {
               || translate(normalizeLocale(shared(LOCALE_KEY)), "checkSpecletDirFailed", { code: directory.code }),
           };
         } else {
-          const result = await exec("speclet", ["change", "list", "--json"], options);
+          let result = await exec("speclet", ["change", "list", "--json", "--with-next-task"], options);
+          if (isLegacyListUsage(result)) {
+            result = await exec("speclet", ["change", "list", "--json"], options);
+          }
           next = statusFromResult({ initialized: true, result });
           if (next.kind === "changes") {
             const proposals = await Promise.all(next.changes.map(({ name }) =>
@@ -202,6 +205,7 @@ export default class SpecletStatus extends View {
             )
             .child(div().flex_none().text_color(t.muted).child(`${change.done}/${change.total}`)),
         )
+        .child(div().min_w_0().text_size(11).text_color(t.muted).child(nextTaskLabel(change, locale)))
         .child(
           div()
             .w_full()

@@ -209,23 +209,33 @@ func runChange(args []string, stdout, stderr io.Writer, cwd, locale string) int 
 			return failError(stderr, locale, i18n.Errorf("create change: %w", err))
 		}
 		_, _ = fmt.Fprintf(stdout, i18n.Text(locale, "Created change %q.")+"\n", args[1])
+		_, _ = fmt.Fprintln(stdout, i18n.Text(locale, "Already have an issue? Give its link to your AI assistant to outline the change and what counts as done."))
 		return 0
 	case "list":
-		namesOnly, jsonOutput := false, false
+		namesOnly, jsonOutput, withNextTask := false, false, false
 		for _, arg := range args[1:] {
 			switch arg {
 			case "--names-only":
 				namesOnly = true
 			case "--json":
 				jsonOutput = true
+			case "--with-next-task":
+				withNextTask = true
 			default:
 				return fail(stderr, locale, "usage: speclet change list [--names-only | --json]")
 			}
 		}
-		if len(args) > 2 || (namesOnly && jsonOutput) {
+		if withNextTask && (len(args) != 3 || !jsonOutput || namesOnly) {
+			return fail(stderr, locale, "use --with-next-task together with --json; usage: speclet change list --json --with-next-task")
+		}
+		if !withNextTask && (len(args) > 2 || (namesOnly && jsonOutput)) {
 			return fail(stderr, locale, "use either --json or --names-only, not both; usage: speclet change list [--names-only | --json]")
 		}
-		summaries, err := change.List(root)
+		list := change.List
+		if withNextTask {
+			list = change.ListWithNextTask
+		}
+		summaries, err := list(root)
 		if err != nil {
 			return failError(stderr, locale, i18n.Errorf("list changes: %w", err))
 		}
@@ -254,6 +264,23 @@ func runChange(args []string, stdout, stderr io.Writer, cwd, locale string) int 
 		detail, err := change.Read(root, args[1])
 		if err != nil {
 			return failError(stderr, locale, i18n.Errorf("show change: %w", err))
+		}
+		src, err := os.ReadFile(detail.TasksPath)
+		if err != nil {
+			return failError(stderr, locale, i18n.Errorf("read tasks.md: %w", err))
+		}
+		done, total, next, err := task.Summarize(src)
+		if err != nil {
+			return failError(stderr, locale, i18n.Errorf("validate tasks.md: %w", err))
+		}
+		_, _ = fmt.Fprintln(stdout, i18n.Text(locale, "Progress: %d/%d", done, total))
+		switch {
+		case total == 0:
+			_, _ = fmt.Fprintln(stdout, i18n.Text(locale, "No tasks listed yet"))
+		case next != "":
+			_, _ = fmt.Fprintln(stdout, i18n.Text(locale, "Next task: %s", next))
+		default:
+			_, _ = fmt.Fprintln(stdout, i18n.Text(locale, "Ready to check and archive"))
 		}
 		_, _ = fmt.Fprintf(stdout, i18n.Text(locale, "Change: %s\nProposal: %s\nTasks: %s\n"), detail.Name, detail.ProposalPath, detail.TasksPath)
 		if len(detail.DeltaPaths) == 0 {

@@ -1,5 +1,21 @@
+import { translate } from "./i18n.js";
+
 export function projectKey(project) {
   return JSON.stringify([project?.on ?? null, project?.cwd ?? null]);
+}
+
+export function nextTaskLabel({ done, total, nextTask }, locale) {
+  if (total === 0) return translate(locale, "noPendingTasksListed");
+  if (done === total) return translate(locale, "readyToArchive");
+  if (typeof nextTask === "string" && nextTask.trim()) {
+    return translate(locale, "nextTask", { task: nextTask });
+  }
+  return translate(locale, "openTaskDetails");
+}
+
+export function isLegacyListUsage(result) {
+  return result.code !== 0
+    && result.stderr?.trim().endsWith("speclet change list [--names-only | --json]");
 }
 
 export function progressForChange({ done, total }) {

@@ -13,9 +13,10 @@ import (
 )
 
 type Summary struct {
-	Name  string `json:"name"`
-	Done  int    `json:"done"`
-	Total int    `json:"total"`
+	Name     string `json:"name"`
+	Done     int    `json:"done"`
+	Total    int    `json:"total"`
+	NextTask string `json:"nextTask,omitempty"`
 }
 
 type Detail struct {
@@ -83,6 +84,14 @@ func Create(root, name string) error {
 
 // List returns active changes sorted by name and their task counts.
 func List(root string) ([]Summary, error) {
+	return list(root, false)
+}
+
+func ListWithNextTask(root string) ([]Summary, error) {
+	return list(root, true)
+}
+
+func list(root string, includeNext bool) ([]Summary, error) {
 	changesDir := filepath.Join(root, "changes")
 	if err := requireDirectory(changesDir); err != nil {
 		return nil, i18n.Errorf("changes directory: %w", err)
@@ -108,11 +117,15 @@ func List(root string) ([]Summary, error) {
 		if err != nil {
 			return nil, i18n.Errorf("read %s: %w", tasksPath, err)
 		}
-		done, total, err := task.Count(src)
+		done, total, next, err := task.Summarize(src)
 		if err != nil {
 			return nil, i18n.Errorf("change %q tasks.md: %w", entry.Name(), err)
 		}
-		summaries = append(summaries, Summary{Name: entry.Name(), Done: done, Total: total})
+		summary := Summary{Name: entry.Name(), Done: done, Total: total}
+		if includeNext {
+			summary.NextTask = next
+		}
+		summaries = append(summaries, summary)
 	}
 	sort.Slice(summaries, func(i, j int) bool { return summaries[i].Name < summaries[j].Name })
 	return summaries, nil

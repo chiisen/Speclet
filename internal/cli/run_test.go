@@ -12,6 +12,51 @@ import (
 	"github.com/chiisen/speclet/internal/version"
 )
 
+func TestNextPendingTaskOutput(t *testing.T) {
+	cwd := t.TempDir()
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"init"}, &stdout, &stderr, cwd); code != 0 {
+		t.Fatal(stderr.String())
+	}
+	run := func(args ...string) string {
+		t.Helper()
+		stdout.Reset()
+		stderr.Reset()
+		if code := runChange(args, &stdout, &stderr, cwd, "en"); code != 0 {
+			t.Fatalf("%v: %s", args, stderr.String())
+		}
+		return stdout.String()
+	}
+	if got := run("new", "sample"); !strings.Contains(got, "issue") {
+		t.Errorf("new output missing issue guidance: %q", got)
+	}
+	path := filepath.Join(cwd, "speclet", "changes", "sample", "tasks.md")
+	for _, scenario := range []struct{ file, hint, next string }{
+		{"", "No tasks listed yet", ""},
+		{"- [x] A Done\n~~~\n- [ ] Example Ignore\n~~~\n- [ ] B First\n- [ ] C Second\n", "Next task: B First", "B First"},
+		{"- [x] A Done\n", "Ready to check and archive", ""},
+	} {
+		if err := os.WriteFile(path, []byte(scenario.file), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := run("show", "sample"); !strings.Contains(got, scenario.hint) || !strings.Contains(got, "Progress:") || !strings.Contains(got, "Proposal:") {
+			t.Errorf("show = %q, want %q, progress and proposal", got, scenario.hint)
+		}
+		var rows []map[string]any
+		if err := json.Unmarshal([]byte(run("list", "--json")), &rows); err != nil || len(rows) != 1 || len(rows[0]) != 3 {
+			t.Fatalf("legacy JSON = %v, %v", rows, err)
+		}
+		rows = nil
+		if err := json.Unmarshal([]byte(run("list", "--json", "--with-next-task")), &rows); err != nil || len(rows) != 1 {
+			t.Fatalf("detailed JSON = %v, %v", rows, err)
+		}
+		next, _ := rows[0]["nextTask"].(string)
+		if next != scenario.next {
+			t.Errorf("nextTask = %q, want %q", next, scenario.next)
+		}
+	}
+}
+
 func TestRunInitCreatesProjectAndWritesSuccessToStdout(t *testing.T) {
 	cwd := t.TempDir()
 	var stdout, stderr bytes.Buffer
