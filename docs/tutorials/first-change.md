@@ -36,7 +36,9 @@ speclet/changes/add-greeting/
 
 ## 3. 填寫提案、待辦和規格差異
 
-用編輯器打開 `speclet/changes/add-greeting/proposal.md`，寫下變更原因和範圍。可以直接使用下面的內容。
+這個練習的完成條件是「執行腳本時看到一行歡迎訊息」。自己操作時，用提案交代原因，用待辦追蹤建立與驗證腳本兩項工作，最後把預期輸出寫進規格。與 AI 協作時，可以把這句完成條件交給 AI 整理文件。
+
+用編輯器打開 `speclet/changes/add-greeting/proposal.md`，保留範本的標題欄位，填入英文與繁體中文顯示名稱。提案正文可參考下面的內容。
 
 ```markdown
 # 新增歡迎訊息

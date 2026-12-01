@@ -4,6 +4,8 @@
 
 ## 核心守則
 
+使用者可以從一句需求或既有 issue 開始。AI 整理預期結果、建立需要的文件，並在交接時說明下一步由誰執行、如何判斷完成。[使用 Speclet 開發功能](../../docs/tutorials/ai-feature-workflow.md)
+
 1. **僅在已有 `speclet/` 時啟用**：若專案沒有 `speclet/` 目錄，嚴禁主動執行 `speclet init`（除非使用者明確要求）。
 2. **禁止手改 Checkbox**：待辦狀態必須使用 `speclet task done` / `undone` 命令切換，不可手動修改 Markdown 中的 `[x]`。
 3. **索引優先**：先執行 `speclet context --json` 檢索現況，僅按需開啟對應的 `spec.md`，避免浪費 Context。
