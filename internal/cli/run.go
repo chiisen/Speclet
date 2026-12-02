@@ -26,6 +26,7 @@ Usage:
   speclet task done <change> <task-id>
   speclet task undone <change> <task-id>
   speclet archive <name>
+  speclet agent skill
   speclet context [--json]
   speclet config language list
   speclet config language show
@@ -62,6 +63,9 @@ func Run(args []string, stdout, stderr io.Writer, cwd string) int {
 	}
 	if args[0] == "config" {
 		return runConfig(args[1:], stdout, stderr, locale, configured, settingErr)
+	}
+	if args[0] == "agent" {
+		return runAgent(args[1:], stdout, stderr, locale)
 	}
 	if settingErr != nil {
 		return failError(stderr, i18n.English, settingErr)

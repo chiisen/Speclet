@@ -14,6 +14,12 @@ Speclet 是一個本機優先的規格驅動開發 CLI，目標是在單一專�
 
 MVP 已採 Go 實作，提供初始化、變更管理、任務追蹤和安全封存功能。
 
+## 示範影片
+
+[![觀看 Speclet 示範影片](https://img.youtube.com/vi/ESzDe011Svw/hqdefault.jpg)](https://www.youtube.com/watch?v=ESzDe011Svw)
+
+點擊縮圖觀看 YouTube 示範影片。
+
 ## 安裝
 
 需要 Go 1.27 或更新版本。在 repo 根目錄執行：
@@ -144,9 +150,12 @@ speclet change show <name>
 speclet task done <change> <task-id>
 speclet task undone <change> <task-id>
 speclet archive <name>
+speclet agent skill
 speclet context [--json]
 speclet help
 ```
+
+`speclet agent skill` 會將 CLI 隨附的完整 `skills/speclet/SKILL.md` 輸出到 stdout。AI agent 可在任意工作目錄執行，不必先進入含有 `speclet/` 的專案；命令不會安裝 Skill 或修改設定。
 
 `speclet change list` 會列出進行中的變更和任務進度。加上 `--names-only` 後，每行只輸出一個完整名稱，方便腳本讀取；加上 `--json` 後則輸出穩定的 JSON 摘要格式。兩個旗標不能同時使用。預設輸出與 `--names-only` 沒有變更；沒有進行中的變更時，前者顯示提示、後者輸出空白，JSON 模式輸出 `[]`。變更名稱含空格或 Unicode 時會保留。
 
