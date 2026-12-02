@@ -6,6 +6,7 @@
 
 ### 新增
 
+- CLI 新增 `speclet agent skill`，可在任意工作目錄輸出完整 Speclet skill。
 - Herdr 右側卡片與 CLI 的 `change show` 顯示下一項待辦，並區分空清單與待封存。
 
 - Herdr 右側任務狀態 pane 顯示雙語 proposal `display_title`、change slug 次要識別與本地 SVG 圖示；標題缺漏時回退到 change slug。

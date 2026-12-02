@@ -9,8 +9,56 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chiisen/speclet/internal/i18n"
 	"github.com/chiisen/speclet/internal/version"
 )
+
+func TestRunAgentSkillPrintsCompleteSkillOutsideProject(t *testing.T) {
+	cwd := t.TempDir()
+	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, err := os.ReadFile(filepath.Join(repoRoot, "skills", "speclet", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"agent", "skill"}, &stdout, &stderr, cwd); code != 0 {
+		t.Fatalf("Run() = %d, stderr = %q", code, stderr.String())
+	}
+	if stderr.Len() != 0 {
+		t.Fatalf("stderr = %q, want empty", stderr.String())
+	}
+	if !bytes.Equal(stdout.Bytes(), expected) {
+		t.Fatalf("skill output differs from canonical file: got %d bytes, want %d", stdout.Len(), len(expected))
+	}
+}
+
+func TestRunAgentRejectsUnsupportedCommand(t *testing.T) {
+	for _, args := range [][]string{{"agent"}, {"agent", "install"}, {"agent", "skill", "extra"}} {
+		var stdout, stderr bytes.Buffer
+		if code := Run(args, &stdout, &stderr, t.TempDir()); code == 0 {
+			t.Errorf("Run(%v) = 0, want error", args)
+		}
+		if !strings.Contains(stderr.String(), "speclet agent skill") {
+			t.Errorf("Run(%v) stderr = %q, want usage", args, stderr.String())
+		}
+	}
+}
+
+func TestHelpListsAgentSkillInAllLanguages(t *testing.T) {
+	for locale, usage := range map[string]string{
+		"en":    "Usage:",
+		"zh-TW": "用法：",
+		"zh-CN": "用法",
+	} {
+		help := i18n.Text(locale, englishHelp)
+		if !strings.Contains(help, usage) || !strings.Contains(help, "speclet agent skill") {
+			t.Errorf("help for %s does not list agent skill command: %q", locale, help)
+		}
+	}
+}
 
 func TestNextPendingTaskOutput(t *testing.T) {
 	cwd := t.TempDir()
