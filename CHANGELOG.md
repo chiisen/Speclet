@@ -22,6 +22,7 @@
 
 ### 調整
 
+- Speclet 封存內容改為本機資料。新增 Windows 與 macOS 清理腳本，預設預覽，明確執行時清理本機封存與 Superpowers 草稿。
 - `docs/superpowers/` 改為本機規劃草稿目錄，停止 Git 追蹤並在 Agent 指引說明查閱時機。
 - README 與入門教學補充從既有 issue 開始協作、依行為變更準備文件，以及人工驗收的交接範例。
 

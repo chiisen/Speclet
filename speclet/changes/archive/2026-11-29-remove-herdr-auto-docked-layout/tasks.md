@@ -1,5 +1,0 @@
-- [x] T001 新增回歸測試，驗證同步不執行 layout 指令且保留現有 layout
-- [x] T002 移除同步入口的 layout 建立、切換與驗證，以及 dock-panel 模組
-- [x] T003 更新 Herdr README、repo AGENTS.md、Speclet 規格與 CHANGELOG
-- [x] T004 同步 mod、檢查安裝檔並確認只保留手動開啟 pane
-- [x] T005 檢查差異並確認符合移除固定 pane 的需求

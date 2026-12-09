@@ -1,3 +1,0 @@
-- [x] T001 新增測試，確認在 Speclet 專案以外執行時會逐字輸出完整 Skill。
-- [x] T002 嵌入 canonical skill，實作 `speclet agent skill`，並更新多語系 help。
-- [x] T003 更新文件與 CHANGELOG、執行 CLI 驗證，最後封存變更。

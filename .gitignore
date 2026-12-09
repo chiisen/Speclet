@@ -10,6 +10,10 @@ coverage.out
 # Local Superpowers planning drafts
 /docs/superpowers/
 
+# Local Speclet change archives
+/speclet/changes/archive/*
+!/speclet/changes/archive/.gitkeep
+
 # 本機程式碼索引
 /.codegraph/
 

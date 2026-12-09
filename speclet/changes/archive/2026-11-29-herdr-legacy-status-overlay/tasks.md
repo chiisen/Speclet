@@ -1,4 +1,0 @@
-- [x] T001 新增舊 popup overlay 關閉邏輯與回歸測試
-- [x] T002 更新 Herdr 任務狀態規格與 CHANGELOG
-- [x] T003 執行 Herdr mod 測試、同步本機 mod 並驗證畫面
-- [x] T004 檢查差異、封存 Speclet change 並準備 PR #14

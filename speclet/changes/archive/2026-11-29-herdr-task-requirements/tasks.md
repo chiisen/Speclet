@@ -1,5 +1,0 @@
-- [x] T001 新增 Requirement 解析器與 code fence、delta type 測試
-- [x] T002 唯讀列舉並讀取目前變更下所有 capability spec.md
-- [x] T003 在任務 popup 顯示 capability、變更類型、標題與內文
-- [x] T004 更新規格與 CHANGELOG，測試、同步 mod 並確認畫面
-- [x] T005 檢查差異並確認交付內容符合 issue #17

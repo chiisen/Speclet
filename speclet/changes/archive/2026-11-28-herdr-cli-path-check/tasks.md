@@ -1,3 +1,0 @@
-- [x] T001 在 AGENTS.md 寫入 Herdr PATH 的安裝與再驗證規則
-- [x] T002 將 os error 2 與 cannot start speclet 判成缺少 CLI，並加上測試
-- [x] T003 更新 CHANGELOG

@@ -1,5 +1,0 @@
-- [x] T001 新增 display_title 語系解析與空值 fallback helper，並以測試驗證
-- [x] T002 為狀態 pane 載入各 change 的 proposal metadata，缺檔或讀取失敗時保留卡片
-- [x] T003 在右側摘要卡片顯示本地化標題、slug 次要識別及本地 SVG 圖示
-- [x] T004 更新規格、Herdr 文件和 CHANGELOG，執行測試、mod check 與同步
-- [x] T005 在 Herdr 畫面驗收語系標題、fallback、SVG、窄 pane 與卡片操作

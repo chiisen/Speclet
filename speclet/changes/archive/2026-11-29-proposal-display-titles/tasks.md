@@ -1,3 +1,0 @@
-- [x] T001 為所有封存的 proposal.md 新增精簡的英文與繁體中文 display_title
-- [x] T002 更新 Speclet 新建提案範本與正式 proposal metadata 規格
-- [x] T003 更新 AGENTS.md、CHANGELOG，並驗證所有提案欄位後封存 change
