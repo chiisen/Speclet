@@ -14,9 +14,10 @@ import (
 )
 
 type Bundle struct {
-	Capabilities []Capability `json:"capabilities"`
-	Changes      []Change     `json:"changes"`
-	Archive      []Archived   `json:"archive"`
+	ConstraintsPath string       `json:"constraintsPath,omitempty"`
+	Capabilities    []Capability `json:"capabilities"`
+	Changes         []Change     `json:"changes"`
+	Archive         []Archived   `json:"archive"`
 }
 
 type Capability struct {
@@ -65,6 +66,13 @@ func Load(specletRoot string) (Bundle, error) {
 		return Bundle{}, err
 	}
 	bundle.Archive = archived
+	info, err := os.Lstat(filepath.Join(specletRoot, "constraints.md"))
+	if err != nil && !os.IsNotExist(err) {
+		return Bundle{}, err
+	}
+	if err == nil && info.Mode().IsRegular() {
+		bundle.ConstraintsPath = "speclet/constraints.md"
+	}
 	return bundle, nil
 }
 

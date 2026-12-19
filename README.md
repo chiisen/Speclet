@@ -167,7 +167,9 @@ JSON 每筆使用小駝峰欄位 `name`、`done` 和 `total`：
 [{"name":"payment-checkout","done":2,"total":4}]
 ```
 
-`speclet context` 輸出目前專案的規格索引，給人閱讀。`speclet context --json` 輸出單一 JSON 物件，欄位是 `capabilities`、`changes` 和 `archive`。它只包含 capability、Requirement 名稱、進行中變更的任務進度與 delta 操作，以及最近 10 筆封存變更。提案正文、需求正文和情境正文都不在索引裡。這個命令只讀取資料，不建立或修改 Speclet 檔案。
+`speclet context` 輸出目前專案的規格索引，給人閱讀。`speclet context --json` 輸出單一 JSON 物件，固定欄位是 `capabilities`、`changes` 和 `archive`。它只包含 capability、Requirement 名稱、進行中變更的任務進度與 delta 操作，以及最近 10 筆封存變更。提案正文、需求正文和情境正文都不在索引裡。這個命令只讀取資料，不建立或修改 Speclet 檔案。
+
+若要讓多項需求共用品質約束，可自行建立 `speclet/constraints.md`，寫明適用範圍、門檻與驗證方式。例如「公開 API 必須向後相容，發布前執行契約測試」。有這個一般檔案時，JSON 會另含 `"constraintsPath": "speclet/constraints.md"`，供 Agent 按需開啟。缺檔、目錄或符號連結都會省略此欄位。`init` 不建檔，CLI 不解析或執行約束，驗證仍由專案工具負責。
 
 ### Herdr 選用整合
 
