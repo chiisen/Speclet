@@ -31,3 +31,17 @@ JSON 物件必須包含三個陣列：`capabilities`、`changes`、`archive`。
 
 - **WHEN** 在已初始化的專案執行沒有參數的 `speclet context`
 - **THEN** stdout 列出與 JSON 相同的 capability、Requirement 名稱、進行中變更進度和封存名稱，且不輸出 JSON 物件
+
+## Requirement: 索引選用的專案品質約束
+
+`speclet context --json` 只在專案有一般檔案 `speclet/constraints.md` 時加入字串欄位 `constraintsPath`，值為該相對路徑。不跟隨符號連結、不建立檔案、不輸出正文。文字輸出維持原樣。
+
+### Scenario: 有品質約束
+
+- **WHEN** 專案提供品質約束檔並查詢 JSON 索引
+- **THEN** 索引包含路徑，不含正文
+
+### Scenario: 不使用品質約束
+
+- **WHEN** 路徑不存在或不是一般檔案
+- **THEN** JSON 省略該欄位

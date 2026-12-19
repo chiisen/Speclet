@@ -6,6 +6,8 @@
 
 ### 新增
 
+- `speclet context --json` 可透過 `constraintsPath` 索引選用的專案品質約束檔，不載入正文。
+
 - CLI 新增 `speclet agent skill`，可在任意工作目錄輸出完整 Speclet skill。
 - Herdr 右側卡片與 CLI 的 `change show` 顯示下一項待辦，並區分空清單與待封存。
 

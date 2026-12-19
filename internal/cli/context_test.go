@@ -70,6 +70,32 @@ func TestRunContextJSONIndexesProjectWithoutBodies(t *testing.T) {
 	}
 }
 
+func TestRunContextOptionalConstraints(t *testing.T) {
+	root := t.TempDir()
+	isolateUserConfig(t)
+	if code, _, stderr := runAt(root, "init"); code != 0 {
+		t.Fatalf("init: %s", stderr)
+	}
+	path := filepath.Join(root, "speclet", "constraints.md")
+	if err := os.WriteFile(path, []byte("PRIVATE-BODY"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runAt(root, "context", "--json")
+	var index struct{ ConstraintsPath string }
+	if code != 0 || json.Unmarshal([]byte(stdout), &index) != nil || index.ConstraintsPath != "speclet/constraints.md" || strings.Contains(stdout, "PRIVATE-BODY") {
+		t.Fatalf("constraints: %q %s", stdout, stderr)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if code, stdout, stderr := runAt(root, "context", "--json"); code != 0 || strings.Contains(stdout, "constraintsPath") {
+		t.Fatalf("directory: %q %s", stdout, stderr)
+	}
+}
+
 func TestRunContextJSONEmptyProject(t *testing.T) {
 	root := t.TempDir()
 	isolateUserConfig(t)

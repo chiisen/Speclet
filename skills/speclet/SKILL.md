@@ -11,7 +11,7 @@ description: >
 
 1. 確認 `speclet` 可執行。
 2. 執行 `speclet context --json`。把它當作現行 Requirement 名稱、進行中變更和最近封存變更的索引。
-3. 依索引路徑打開需要的規格或變更檔。索引沒有需求正文；修改某項需求前必須打開對應的 `spec.md`。
+3. 依索引路徑打開需要的規格或變更檔。若有 `constraintsPath`，在規劃或驗收相關變更時讀取專案品質約束，並用專案工具驗證適用項目。索引沒有需求正文；修改某項需求前必須打開對應的 `spec.md`。
 4. 新增或修改使用者可見行為時，用 `speclet change new <name>` 建立變更，並寫提案、待辦和規格差異。
 5. 用 `speclet task done` 或 `speclet task undone` 更新待辦。不要手改 checkbox。
 6. 待辦都完成且規格差異符合交付內容後，才執行 `speclet archive <name>`。
