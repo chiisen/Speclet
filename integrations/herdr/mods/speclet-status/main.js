@@ -1,7 +1,7 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { checking, closeOverlay, exec, focused, openOverlay, panes, props, readTextFile, setShared, shared, spaces, theme } from "herdr";
-import { isLegacyListUsage, nextTaskLabel, progressForChange, projectKey, statusFromResult } from "./status.js";
+import { isLegacyListUsage, nextTaskLabel, progressForChange, projectCwd, projectKey, projectProbe, projectRoot, statusFromResult } from "./status.js";
 import { closeLegacyOverlay, taskDetailsOverlaySpec } from "./overlay.js";
 import { parseTasks } from "./tasks.js";
 import { parseRequirements } from "./requirements.js";
@@ -9,16 +9,10 @@ import { errorMessage, LOCALE_KEY, messageError, normalizeLocale, translate } fr
 import { changeIconAsset, displayTitle } from "./change-card.js";
 import { mascotAsset, taskCardSummary, taskStatusAsset, toggleRequirements } from "./task-cards.js";
 
-const HAS_SPECLET = 'dir=$(pwd -P) || exit 2; while :; do if [ -e "$dir/speclet" ] || [ -L "$dir/speclet" ]; then exit 0; fi; parent=${dir%/*}; [ -n "$parent" ] || parent=/; [ "$parent" != "$dir" ] || exit 1; dir=$parent; done';
-
 function currentProject() {
   const space = spaces().find((entry) => entry.active);
-  const focus = focused();
-  const pane = focus?.pane ? panes().find((entry) => entry.pane === focus.pane) : null;
-  const tabs = new Set(space?.tabs.map((tab) => tab.id) ?? []);
-  const firstPane = panes().find((entry) => tabs.has(entry.tab) && entry.cwd);
   return {
-    cwd: pane?.cwd || focus?.cwd || firstPane?.cwd || space?.folder || null,
+    cwd: projectCwd(space, focused(), panes()),
     on: space?.machine ?? null,
   };
 }
@@ -131,7 +125,7 @@ export default class SpecletStatus extends View {
       let next;
       const options = { cwd: project.cwd, on: project.on, timeout: 5000 };
       try {
-        const directory = await exec("sh", ["-c", HAS_SPECLET], options);
+        const directory = await exec("sh", ["-c", projectProbe], options);
         if (directory.code === 1) {
           next = statusFromResult({ initialized: false });
         } else if (directory.code !== 0) {
@@ -141,6 +135,7 @@ export default class SpecletStatus extends View {
               || translate(normalizeLocale(shared(LOCALE_KEY)), "checkSpecletDirFailed", { code: directory.code }),
           };
         } else {
+          options.cwd = projectRoot(project.cwd, directory.stdout);
           let result = await exec("speclet", ["change", "list", "--json", "--with-next-task"], options);
           if (isLegacyListUsage(result)) {
             result = await exec("speclet", ["change", "list", "--json"], options);
@@ -148,7 +143,7 @@ export default class SpecletStatus extends View {
           next = statusFromResult({ initialized: true, result });
           if (next.kind === "changes") {
             const proposals = await Promise.all(next.changes.map(({ name }) =>
-              readTextFile(`${project.cwd.replace(/[\\/]+$/, "")}/speclet/changes/${name}/proposal.md`, { on: project.on })
+              readTextFile(`${options.cwd.replace(/[\\/]+$/, "")}/speclet/changes/${name}/proposal.md`, { on: project.on })
                 .catch(() => null),
             ));
             next = {
@@ -161,7 +156,7 @@ export default class SpecletStatus extends View {
         next = statusFromResult({ initialized: true, error });
       }
       if (requestId !== this.requestId || id !== projectKey(currentProject())) return;
-      this.state = next;
+      this.state = { ...next, cwd: options.cwd };
       cx.notify();
     });
   }
@@ -180,7 +175,7 @@ export default class SpecletStatus extends View {
         .id(`change-${change.name}`)
         .cursor_pointer()
         .on_click(() => openOverlay(taskDetailsOverlaySpec({
-          cwd: this.project.cwd,
+          cwd: state.cwd,
           on: this.project.on,
           changeName: change.name,
         })))
@@ -257,7 +252,7 @@ export default class SpecletStatus extends View {
           .items_center()
           .gap(8)
           .child(v_flex().flex_1().child(div().font_semibold().child(translate(locale, "statusTitle"))).child(
-            div().text_size(11).text_color(t.muted).child(projectName(this.project.cwd)),
+            div().text_size(11).text_color(t.muted).child(projectName(state.cwd ?? this.project.cwd)),
           ))
           .child(
             h_flex()

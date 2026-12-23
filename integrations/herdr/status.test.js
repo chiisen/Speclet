@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const model = await import("./mods/speclet-status/status.js").catch(() => ({}));
 const overlay = await import("./mods/speclet-status/overlay.js").catch(() => ({}));
@@ -206,6 +210,41 @@ test("requirement parser rejects unrecognized delta formats", () => {
     () => requirements.parseRequirements("### Requirement: Missing type\nBody\n", "cap"),
     (error) => error.messageKey === "requirementTypeMissing",
   );
+});
+
+test("Herdr resolves a direct Speclet checkout without hiding invalid layouts", (t) => {
+  const parent = mkdtempSync(join(tmpdir(), "herdr root "));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const repo = join(parent, "Speclet");
+  mkdirSync(join(repo, "speclet"), { recursive: true });
+  mkdirSync(join(repo, ".git"));
+  writeFileSync(join(repo, "speclet", "config.yaml"), "version: 1\n");
+  const probe = (cwd) => execFileSync("sh", ["-c", model.projectProbe], { cwd, encoding: "utf8" });
+  const output = probe(parent);
+  assert.equal(model.projectRoot(parent, output), repo);
+  assert.equal(model.projectRoot("/Users/sam/GitHub/", output), "/Users/sam/GitHub/Speclet");
+  assert.equal(model.projectRoot("D:\\GitHub", output), "D:\\GitHub\\Speclet");
+  assert.equal(model.projectRoot(repo, probe(repo)), repo);
+  const sibling = join(parent, "other");
+  mkdirSync(sibling);
+  assert.throws(() => probe(sibling), { status: 1 });
+  mkdirSync(join(repo, "changes"));
+  assert.equal(model.projectRoot(parent, probe(parent)), parent);
+  rmSync(join(repo, "changes"), { recursive: true });
+  writeFileSync(join(repo, "config.yaml"), "broken");
+  assert.equal(model.projectRoot(parent, probe(parent)), parent);
+});
+
+test("a focused mod uses the current tab, never another tab's terminal", () => {
+  const space = { tabs: [{ id: "old" }, { id: "new", active: true }], folder: "/fallback" };
+  const panes = [
+    { tab: "old", cwd: "/other" },
+    { tab: "new", pane: "first", cwd: "/GitHub" },
+    { tab: "new", pane: "second", cwd: "/work" },
+  ];
+  assert.equal(model.projectCwd(space, { tab: "new", pane: "mod" }, panes), "/GitHub");
+  assert.equal(model.projectCwd(space, { tab: "new", pane: "second" }, panes), "/work");
+  assert.equal(model.projectCwd(space, null, panes.slice(0, 1)), "/fallback");
 });
 
 test("project key includes machine and working directory", () => {
