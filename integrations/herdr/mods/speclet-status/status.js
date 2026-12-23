@@ -1,5 +1,43 @@
 import { translate } from "./i18n.js";
 
+// Keep paths native to the Herdr machine, even when sh uses MSYS paths.
+export const projectProbe = `
+start=$(pwd -P) || exit 2
+dir=$start
+while :; do
+  child="$dir/speclet"
+  if [ ! -e "$child" ] && [ ! -L "$child" ] && [ "$dir" = "$start" ] && [ -e "$dir/Speclet/.git" ]; then
+    child="$dir/Speclet"
+  fi
+  if [ -e "$child" ] || [ -L "$child" ]; then
+    for marker in config.yaml specs changes; do
+      if [ -e "$child/$marker" ] || [ -L "$child/$marker" ]; then exit 0; fi
+    done
+    if [ ! -L "$child" ] && [ -e "$child/.git" ] && [ -f "$child/speclet/config.yaml" ]; then
+      [ "$dir" = "$start" ] || exit 1
+      if [ Speclet -ef "$child" ]; then echo Speclet; else echo speclet; fi
+    fi
+    exit 0
+  fi
+  parent=\${dir%/*}
+  [ -n "$parent" ] || parent=/
+  [ "$parent" != "$dir" ] || exit 1
+  dir=$parent
+done`;
+
+export function projectCwd(space, focus, panes) {
+  const tab = space?.tabs.find((entry) => entry.active)?.id ?? focus?.tab;
+  const current = panes.filter((entry) => entry.tab === tab && entry.cwd);
+  return current.find((entry) => entry.pane === focus?.pane)?.cwd
+    || current[0]?.cwd || (focus?.tab === tab && focus?.cwd) || space?.folder || null;
+}
+
+export function projectRoot(cwd, output) {
+  const child = output.trim();
+  if (child !== "Speclet" && child !== "speclet") return cwd;
+  return cwd.replace(/[\\/]+$/, "") + (cwd.includes("\\") ? "\\" : "/") + child;
+}
+
 export function projectKey(project) {
   return JSON.stringify([project?.on ?? null, project?.cwd ?? null]);
 }

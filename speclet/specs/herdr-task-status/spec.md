@@ -223,3 +223,25 @@ Requirement 內容必須放在與任務目標分開的可展開區塊，預設�
 
 - **WHEN** 舊版 CLI 拒絕待辦摘要選項
 - **THEN** 面板改讀既有摘要並保留進度，提示點擊查看待辦
+
+## Requirement: Herdr 辨識同名 Speclet 儲存庫
+
+當目前目錄的直接子目錄 speclet 是 Git 專案，內有 speclet/config.yaml，且外層沒有設定或規格資料時，面板必須以該專案讀取清單、提案與任務明細。不可切到兄弟專案或跳過損壞的設定。
+
+### Scenario: 從儲存庫上一層開啟
+
+- **WHEN** Windows 或 macOS 將 speclet 匹配到直接子目錄 Speclet 儲存庫
+- **THEN** 面板使用該儲存庫內的規格資料
+
+### Scenario: 外層設定損壞
+
+- **WHEN** 外層已有 config.yaml 但內容無效
+- **THEN** 保留 CLI 原始錯誤
+
+### Scenario: 面板取得焦點
+- **WHEN** 面板取得焦點且另一分頁也有終端機
+- **THEN** 優先讀取作用中分頁的終端機目錄，不使用其他分頁的目錄
+
+### Scenario: 未初始化的兄弟專案
+- **WHEN** 向上搜尋只找到另一個同名 Speclet 儲存庫
+- **THEN** 顯示未初始化，不載入該儲存庫的變更
